@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وضع الاختبار السريع | الجدول الدوري الناطق</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #0b1120;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .pill.timer {
+      color: var(--warning);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      transition: width 0.25s ease;
+    }
+
+    .q-type {
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .q-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .q-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .speak-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speak-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .opt-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+      text-align: center;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .opt-btn.correct {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--success);
+      color: #86efac;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .result-score {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      text-align: center;
+      margin: 10px 0 4px;
+    }
+
+    .result-msg {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .mistake-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .mistake-item strong {
+      color: var(--accent);
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      text-decoration: none;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">⚛️ الجدول الدوري الناطق <span>| الاختبار السريع</span></div>
+      <a class="back-btn" href="https://talking-periodic-table.netlify.app/" target="_top">
+        ← العودة للجدول الدوري
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- شاشة الإعداد -->
+    <section id="setup-screen" class="card">
+      <h1>وضع الاختبار السريع التفاعلي</h1>
+      <p class="subtitle">
+        اختبري معرفتك برموز العناصر، أعدادها الذرية، واستخداماتها اليومية مع نطق صوتي فوري بالعربية أو الإنجليزية.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label for="mode-select">نوع الأسئلة</label>
+          <select id="mode-select">
+            <option value="mixed">مختلط (رموز + عدد ذري + استخدامات)</option>
+            <option value="symbol">الرمز الكيميائي فقط</option>
+            <option value="atomic">العدد الذري فقط</option>
+            <option value="use">الاستخدامات اليومية فقط</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="count-select">عدد الأسئلة</label>
+          <select id="count-select">
+            <option value="5">5 أسئلة</option>
+            <option value="10" selected>10 أسئلة</option>
+            <option value="15">15 سؤالاً</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="lang-select">لغة النطق الصوتي</label>
+          <select id="lang-select">
+            <option value="ar">العربية (ar-SA)</option>
+            <option value="en">الإنجليزية (en-US)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="start-btn">ابدأ الاختبار الآن</button>
+    </section>
+
+    <!-- شاشة الاختبار -->
+    <section id="quiz-screen" class="card hidden">
+      <div class="top-bar">
+        <span class="pill" id="q-counter">سؤال 1 / 10</span>
+        <span class="pill" id="score-pill">النقاط: 0</span>
+        <span class="pill timer" id="timer-pill">الوقت: 15ث</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <div class="q-type" id="q-type"></div>
+      <div class="q-box">
+        <div class="q-text" id="q-text"></div>
+        <button class="speak-btn" id="speak-btn">🔊 استماع للنطق</button>
+      </div>
+
+      <div class="options" id="options"></div>
+      <div class="feedback hidden" id="feedback"></div>
+    </section>
+
+    <!-- شاشة النتيجة -->
+    <section id="result-screen" class="card hidden">
+      <h1 style="text-align: center;">انتهى الاختبار!</h1>
+      <div class="result-score" id="final-score">0 / 10</div>
+      <p class="result-msg" id="final-msg"></p>
+
+      <div id="mistakes-wrap" class="hidden">
+        <h3 style="margin-bottom: 10px;">مراجعة الإجابات الخاطئة</h3>
+        <div id="mistakes-list"></div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-primary" id="restart-btn">إعادة الاختبار</button>
+        <a class="btn-secondary" href="https://talking-periodic-table.netlify.app/" target="_top">
+          العودة للجدول الدوري
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const elements = [
+      { z: 1, sym: "H", ar: "الهيدروجين", en: "Hydrogen", use: "وقود الصواريخ وتوليد الطاقة النظيفة" },
+      { z: 2, sym: "He", ar: "الهيليوم", en: "Helium", use: "ملء البالونات وتبريد أجهزة الرنين المغناطيسي" },
+      { z: 3, sym: "Li", ar: "الليثيوم", en: "Lithium", use: "بطاريات الهواتف المحمولة والسيارات الكهربائية" },
+      { z: 6, sym: "C", ar: "الكربون", en: "Carbon", use: "الماس، الجرافيت في أقلام الرصاص، وأساس المركبات العضوية" },
+      { z: 7, sym: "N", ar: "النيتروجين", en: "Nitrogen", use: "الأسمدة الزراعية وحفظ الأغذية والتبريد السريع" },
+      { z: 8, sym: "O", ar: "الأكسجين", en: "Oxygen", use: "التنفس، أسطوانات الغوص والمستشفيات" },
+      { z: 9, sym: "F", ar: "الفلور", en: "Fluorine", use: "معاجين الأسنان لحمايتها من التسوس" },
+      { z: 10, sym: "Ne", ar: "النيون", en: "Neon", use: "لافتات الإضاءة الملونة والإعلانات" },
+      { z: 11, sym: "Na", ar: "الصوديوم", en: "Sodium", use: "ملح الطعام ومصابيح الشوارع الصفراء" },
+      { z: 12, sym: "Mg", ar: "المغنيسيوم", en: "Magnesium", use: "الألعاب النارية وسبائك هياكل الطائرات الخفيفة" },
+      { z: 13, sym: "Al", ar: "الألومنيوم", en: "Aluminum", use: "رقائق التغليف وعلب المشروبات وهياكل الطائرات" },
+      { z: 14, sym: "Si", ar: "السيليكون", en: "Silicon", use: "الشرائح الإلكترونية وألواح الطاقة الشمسية" },
+      { z: 15, sym: "P", ar: "الفوسفور", en: "Phosphorus", use: "أعواد الثقاب والأسمدة" },
+      { z: 16, sym: "S", ar: "الكبريت", en: "Sulfur", use: "صناعة حمض الكبريتيك ومعالجة المطاط" },
+      { z: 17, sym: "Cl", ar: "الكلور", en: "Chlorine", use: "تعقيم مياه الشرب والمسابح" },
+      { z: 18, sym: "Ar", ar: "الأرغون", en: "Argon", use: "ملء المصابيح الكهربائية لحماية الفتيل" },
+      { z: 19, sym: "K", ar: "البوتاسيوم", en: "Potassium", use: "الأسمدة ووظائف العضلات والأعصاب في الجسم" },
+      { z: 20, sym: "Ca", ar: "الكالسيوم", en: "Calcium", use: "بناء العظام والأسنان والأسمنت" },
+      { z: 22, sym: "Ti", ar: "التيتانيوم", en: "Titanium", use: "زراعة المفاصل وهياكل الطائرات المقاومة للصدأ" },
+      { z: 26, sym: "Fe", ar: "الحديد", en: "Iron", use: "الفولاذ المستخدم في البناء والجسور والسيارات" },
+      { z: 29, sym: "Cu", ar: "النحاس", en: "Copper", use: "الأسلاك الكهربائية والأنابيب" },
+      { z: 30, sym: "Zn", ar: "الزنك", en: "Zinc", use: "جلفنة الحديد لمنع الصدأ والبطاريات" },
+      { z: 35, sym: "Br", ar: "البروم", en: "Bromine", use: "مثبطات اللهب ومعالجة المياه" },
+      { z: 47, sym: "Ag", ar: "الفضة", en: "Silver", use: "الحلي، المرايا، والتوصيل الكهربائي العالي" },
+      { z: 50, sym: "Sn", ar: "القصدير", en: "Tin", use: "طلاء علب الطعام ولحام الدوائر الإلكترونية" },
+      { z: 53, sym: "I", ar: "اليود", en: "Iodine", use: "المطهرات الطبية وصحة الغدة الدرقية" },
+      { z: 74, sym: "W", ar: "التنغستن", en: "Tungsten", use: "فتيل المصابيح المتوهجة لمقاومته العالية للحرارة" },
+      { z: 79, sym: "Au", ar: "الذهب", en: "Gold", use: "المجوهرات وتوصيلات الرقائق الإلكترونية الدقيقة" },
+      { z: 80, sym: "Hg", ar: "الزئبق", en: "Mercury", use: "موازين الحرارة القديمة وبعض الأجهزة العلمية" },
+      { z: 82, sym: "Pb", ar: "الرصاص", en: "Lead", use: "بطاريات السيارات والدروع الواقية من الأشعة" },
+      { z: 92, sym: "U", ar: "اليورانيوم", en: "Uranium", use: "وقود المفاعلات النووية لإنتاج الكهرباء" }
+    ];
+
+    const setupScreen = document.getElementById("setup-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const modeSelect = document.getElementById("mode-select");
+    const countSelect = document.getElementById("count-select");
+    const langSelect = document.getElementById("lang-select");
+
+    const qCounter = document.getElementById("q-counter");
+    const scorePill = document.getElementById("score-pill");
+    const timerPill = document.getElementById("timer-pill");
+    const progressBar = document.getElementById("progress-bar");
+    const qTypeEl = document.getElementById("q-type");
+    const qTextEl = document.getElementById("q-text");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let timer = null;
+    let timeLeft = 15;
+    let mistakes = [];
+    let currentSpeakText = "";
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const lang = langSelect.value;
+      utter.lang = lang === "ar" ? "ar-SA" : "en-US";
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function buildQuestions() {
+      const count = parseInt(countSelect.value, 10);
+      const mode = modeSelect.value;
+      const pool = shuffle(elements).slice(0, count);
+      const types = mode === "mixed" ? ["symbol", "atomic", "use"] : [mode];
+
+      return pool.map((el, idx) => {
+        const type = types[idx % types.length];
+        const distractors = shuffle(elements.filter((item) => item.z !== el.z)).slice(0, 3);
+        const choices = shuffle([el, ...distractors]);
+
+        if (type === "symbol") {
+          return {
+            typeLabel: "الرمز الكيميائي",
+            prompt: `ما هو الرمز الكيميائي لعنصر ${el.ar} (${el.en})؟`,
+            speakText: langSelect.value === "ar" ? el.ar : el.en,
+            correctEl: el,
+            answerValue: el.sym,
+            choices: choices.map((c) => ({ label: c.sym, value: c.sym }))
+          };
+        }
+
+        if (type === "atomic") {
+          return {
+            typeLabel: "العدد الذري",
+            prompt: `ما هو العدد الذري لعنصر ${el.ar} (${el.sym})؟`,
+            speakText: langSelect.value === "ar" ? el.ar : el.en,
+            correctEl: el,
+            answerValue: String(el.z),
+            choices: choices.map((c) => ({ label: String(c.z), value: String(c.z) }))
+          };
+        }
+
+        return {
+          typeLabel: "الاستخدام اليومي",
+          prompt: `أي عنصر يُستخدم في: ${el.use}؟`,
+          speakText: langSelect.value === "ar" ? el.use : el.en,
+          correctEl: el,
+          answerValue: el.sym,
+          choices: choices.map((c) => ({ label: `${c.ar} (${c.sym})`, value: c.sym }))
+        };
+      });
+    }
+
+    function startQuiz() {
+      questions = buildQuestions();
+      currentIndex = 0;
+      score = 0;
+      mistakes = [];
+      setupScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      const q = questions[currentIndex];
+      currentSpeakText = q.speakText;
+
+      qCounter.textContent = `سؤال ${currentIndex + 1} / ${questions.length}`;
+      scorePill.textContent = `النقاط: ${score}`;
+      progressBar.style.width = `${(currentIndex / questions.length) * 100}%`;
+      qTypeEl.textContent = q.typeLabel;
+      qTextEl.textContent = q.prompt;
+      feedbackEl.classList.add("hidden");
+      optionsEl.innerHTML = "";
+
+      q.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = choice.label;
+        btn.onclick = () => selectAnswer(choice.value, btn);
+        optionsEl.appendChild(btn);
+      });
+
+      timeLeft = 15;
+      timerPill.textContent = `الوقت: ${timeLeft}ث`;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerPill.textContent = `الوقت: ${timeLeft}ث`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          lockQuestion(null);
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(value, clickedBtn) {
+      clearInterval(timer);
+      lockQuestion(value, clickedBtn);
+    }
+
+    function lockQuestion(selectedValue, clickedBtn) {
+      const q = questions[currentIndex];
+      const buttons = [...optionsEl.querySelectorAll(".opt-btn")];
+      buttons.forEach((b) => (b.disabled = true));
+
+      const isCorrect = selectedValue === q.answerValue;
+      if (isCorrect) {
+        score++;
+        scorePill.textContent = `النقاط: ${score}`;
+        if (clickedBtn) clickedBtn.classList.add("correct");
+        feedbackEl.textContent = `✅ إجابة صحيحة! ${q.correctEl.ar} (${q.correctEl.sym}) — عدده الذري ${q.correctEl.z}.`;
+      } else {
+        if (clickedBtn) clickedBtn.classList.add("wrong");
+        buttons.forEach((b, i) => {
+          if (q.choices[i].value === q.answerValue) b.classList.add("correct");
+        });
+        feedbackEl.textContent =
+          selectedValue === null
+            ? `⏰ انتهى الوقت! الإجابة الصحيحة: ${q.correctEl.ar} (${q.correctEl.sym}) — العدد الذري ${q.correctEl.z}.`
+            : `❌ إجابة خاطئة. الإجابة الصحيحة: ${q.correctEl.ar} (${q.correctEl.sym}) — العدد الذري ${q.correctEl.z}.`;
+        mistakes.push(q);
+      }
+
+      feedbackEl.classList.remove("hidden");
+      setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < questions.length) {
+          showQuestion();
+        } else {
+          showResults();
+        }
+      }, 1500);
+    }
+
+    function showResults() {
+      clearInterval(timer);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const total = questions.length;
+      const pct = Math.round((score / total) * 100);
+      document.getElementById("final-score").textContent = `${score} / ${total}`;
+
+      let msg = "ممتازة! إتقان رائع للجدول الدوري.";
+      if (pct < 50) msg = "بداية جيدة، راجعي العناصر بالأسفل وحاولي مجدداً.";
+      else if (pct < 80) msg = "أداء جيد جداً، قربتِ من العلامة الكاملة!";
+      document.getElementById("final-msg").textContent = msg;
+
+      const wrap = document.getElementById("mistakes-wrap");
+      const list = document.getElementById("mistakes-list");
+      list.innerHTML = "";
+
+      if (mistakes.length > 0) {
+        wrap.classList.remove("hidden");
+        mistakes.forEach((m) => {
+          const div = document.createElement("div");
+          div.className = "mistake-item";
+          div.innerHTML = `<strong>${m.correctEl.ar} (${m.correctEl.sym})</strong> — العدد الذري: ${m.correctEl.z}<br>الاستخدام: ${m.correctEl.use}`;
+          list.appendChild(div);
+        });
+      } else {
+        wrap.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startQuiz);
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      resultScreen.classList.add("hidden");
+      setupScreen.classList.remove("hidden");
+    });
+    document.getElementById("speak-btn").addEventListener("click", () => {
+      speak(currentSpeakText);
+    });
+  </script>
+</body>
+</html>
