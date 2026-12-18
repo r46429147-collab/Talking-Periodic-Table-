@@ -187,7 +187,31 @@ export default function ElementPage() {
             <p className="mt-3 text-sm leading-7 text-[#455553]">{element.storyAr ? fact(element.storyAr, notConfirmed) : notConfirmed}</p>
             <p className="mt-2 text-[10px] leading-5 text-[#7b8580]">المكتشف وأصل الاسم معلومتان منفصلتان؛ لا ننسب التسمية لشخص بعينه ما لم يذكر المصدر ذلك.</p>
             <dl className="mt-4 grid gap-3 border-t border-[#ddd6c8] pt-3 sm:grid-cols-3">
-              <Fact label="المكتشف" value={element.discoverer} unknownLabel={notConfirmed} />
+              <div className="border-b border-[#ddd6c8] py-3">
+  <dt className="text-[11px] text-[#7b8580]">المكتشف</dt>
+  <dd className="mt-2 text-sm text-[#2c3c3e]">
+    {fact(element.discoverer, notConfirmed)}
+  </dd>
+  <div className="mt-3 flex flex-wrap gap-3">
+    {[
+      { name: "Henry Cavendish", image: "/330px-Henry_Cavendish,_Chemist._1731-1810.jpg" },
+      { name: "Humphry Davy", image: "/Portrait_of_Sir_Humphry_Davy.jpg" },
+      { name: "William Ramsay", image: "/William_Ramsay.jpg" },
+      { name: "Marie Curie", image: "/960px-Portrait_of_Marie_Curie.jpg" },
+    ]
+      .filter((scientist) => element.discoverer?.includes(scientist.name))
+      .map((scientist) => (
+        <div key={scientist.name} className="flex items-center gap-2">
+          <img
+            src={scientist.image}
+            alt={scientist.name}
+            className="h-16 w-14 rounded object-cover"
+          />
+          <span className="text-xs">{scientist.name}</span>
+        </div>
+      ))}
+  </div>
+</div>
               <Fact label="السنة" value={element.discoveryYear} unknownLabel={notConfirmed} />
               <Fact label="المكان" value={element.discoveryPlace} unknownLabel={notConfirmed} />
             </dl>
