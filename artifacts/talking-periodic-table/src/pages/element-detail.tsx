@@ -193,12 +193,23 @@ export default function ElementPage() {
     {fact(element.discoverer, notConfirmed)}
   </dd>
   <div className="mt-3 flex flex-wrap gap-3">
-    {[
-      { name: "Henry Cavendish", image: "/330px-Henry_Cavendish,_Chemist._1731-1810.jpg" },
-      { name: "Humphry Davy", image: "/Portrait_of_Sir_Humphry_Davy.jpg" },
-      { name: "William Ramsay", image: "/William_Ramsay.jpg" },
-      { name: "Marie Curie", image: "/960px-Portrait_of_Marie_Curie.jpg" },
-    ]
+    {
+[
+  { name: "Henry Cavendish", image: "/330px-Henry_Cavendish,_Chemist._1731-1810.jpg" },
+  { name: "Humphry Davy", image: "/Portrait_of_Sir_Humphry_Davy.jpg" },
+  { name: "William Ramsay", image: "/William_Ramsay.jpg" },
+  { name: "Marie Curie", image: "/960px-Portrait_of_Marie_Curie.jpg" },
+  { name: "Johan August Arfvedson", image: "/960px-Berzelius_Reseanteckningar_Johan_Arfwedson.png" },
+  { name: "Nicolas Louis Vauquelin", image: "/Louis-Nicolas_Vauquelin.jpg" },
+  { name: "Louis-Joseph Gay-Lussac", image: "/1920px-Portrait_of_Louis-Joseph_Gay-Lussac_(1778_-_1850)_chemist_Wellcome_M0000146.jpg" },
+  { name: "Louis-Jacques Thénard", image: "/Portrait_du_baron_Louis_Jacques_Thénard_-_btv1b105072364.jpg" },
+  { name: "Robert Bunsen", image: "/Robert_Bunsen_portrait.jpg" },
+  { name: "Joseph Black", image: "/1920px-Portrait_of_Joseph_Black_Wellcome_M0002572.jpg" },
+  { name: "Hans Christian Ørsted", image: "/Hans_Christian_Ørsted.jpg" },
+  { name: "Jöns Jacob Berzelius", image: "/J_J_Berzelius.jpg" },
+  { name: "Hennig Brand", image: "/Hennig_Brand,_the_German_alchemist,_discovering_phosphorus._Wellcome_V0025530.jpg" },
+]
+
       .filter((scientist) => element.discoverer?.includes(scientist.name))
       .map((scientist) => (
         <div key={scientist.name} className="flex items-center gap-2">
