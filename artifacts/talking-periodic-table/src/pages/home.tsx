@@ -64,8 +64,37 @@ export default function HomePage() {
             <div><div className="display-font text-3xl text-[#25363b]">١</div><div className="mt-1 text-[11px] text-[#687273]">مرجع عربي مفتوح</div></div>
           </div>
         </div>
+     
       </section>
+
+      {/* رحلة الجدول الدوري */}
+      <section className="mx-auto max-w-[1440px] px-4 pt-7 md:px-10">
+        <a
+          href="/journey.html"
+          className="group flex flex-col gap-4 border border-[#c9c1b1] bg-[#f3efe5] p-5 no-underline transition hover:border-[#315d52] md:flex-row md:items-center md:justify-between md:p-7"
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#315d52] text-[#f5f1e7]">
+              <FlaskConical size={28} />
+            </div>
+            <div>
+              <div className="mb-1 text-[11px] text-[#8e7140]">اكتشف تاريخ الكيمياء</div>
+              <h2 className="display-font text-2xl text-[#25363b]">
+                رحلة الجدول الدوري
+              </h2>
+              <p className="mt-1 text-xs leading-6 text-[#586568]">
+                من المحاولات الأولى إلى اكتشاف العناصر الـ118.
+              </p>
+            </div>
+          </div>
+          <span className="self-start border border-[#315d52] px-5 py-3 text-sm text-[#315d52] transition group-hover:bg-[#315d52] group-hover:text-white md:self-auto">
+            ابدأ الرحلة ←
+          </span>
+        </a>
+      </section>
+
       <section className="mx-auto max-w-[1440px] px-4 py-8 md:px-10 md:py-12" aria-labelledby="table-title">
+
         <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <div className="eyebrow mb-2">قاعة العناصر</div>
