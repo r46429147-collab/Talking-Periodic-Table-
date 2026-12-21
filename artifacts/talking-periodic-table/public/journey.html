@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090F1F">
+<title>رحلة الجدول الدوري | عرض تفاعلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3154,#090F1F 55%);color:#A8DCE5;font-family:Tajawal,Tahoma,sans-serif;min-height:100vh}
+main{max-width:1040px;margin:auto;padding:18px 12px 30px}
+header,#count,#credit{text-align:center}
+.kicker{color:#B8A1D9}h1,h2,#year{font-family:'Reem Kufi',Tahoma,sans-serif}
+h1{font-size:clamp(1.55rem,5vw,2.5rem);color:#55D6DF;margin:7px 0}.sub{margin:0 0 16px}
+#stage{background:linear-gradient(145deg,#14213b,#0d172b);border:1px solid #55d6df35;border-radius:22px;padding:clamp(12px,3vw,26px);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px;align-items:center}
+h2{color:#fff;margin:0}#year{color:#B8A1D9;margin:6px 0 12px}#text{line-height:2;margin:0;font-size:1.08rem}
+#personline{margin-top:14px;color:#55D6DF;font-weight:700}
+.visual{display:flex;flex-direction:column;align-items:center;gap:10px}
+.scene-art{width:100%;position:relative;border-radius:18px;overflow:hidden;border:1px solid #55d6df35}
+.scene-art svg{display:block;width:100%}
+.art-symbol{position:absolute;top:6px;right:12px;font-size:1.8rem}
+.art-caption{text-align:center;font-size:.9rem;padding:6px;background:#0a1428}
+.row{display:flex;gap:10px;align-items:center;justify-content:center}
+.portrait{width:84px;height:104px;object-fit:cover;border-radius:12px;border:2px solid #55d6df99}
+.person-card{display:flex;align-items:center;gap:10px;background:#0a1428;border-radius:14px;padding:8px 12px}
+.avatar{width:58px;height:64px;flex:none}strong,small{display:block}strong{color:#fff}
+#grid-wrap{grid-column:1/-1;background:#09132399;padding:10px;border-radius:14px}
+#grid{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;direction:ltr}
+.c{aspect-ratio:1;border-radius:3px;background:#aab9d614}
+.c.on{background:#55D6DF;box-shadow:0 0 6px #55d6df77}.c.gap{background:none;box-shadow:inset 0 0 0 1.5px #B8A1D9}
+.c.new{animation:pop .65s both}@keyframes pop{from{transform:scale(.3);opacity:.2}}
+#bar{height:5px;background:#fff2;margin:14px 0 8px}#fill{height:100%;width:0;background:#55D6DF}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+button{font:700 1rem Tajawal,Tahoma,sans-serif;background:#55D6DF;color:#071321;border:0;border-radius:12px;padding:11px 18px;cursor:pointer}
+button.secondary{background:#172640;color:#c6d9e9}button:focus-visible{outline:3px solid #B8A1D9}
+#credit{font-size:.78rem;margin-top:6px}
+.fade{animation:fade .8s ease both}@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.arm{animation:arm 1.1s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:top}@keyframes arm{to{transform:rotate(9deg)}}
+.head{animation:nod 3s ease-in-out infinite alternate}@keyframes nod{to{transform:translateY(3px)}}
+.bub{animation:bub 2.5s linear infinite}@keyframes bub{to{transform:translateY(-45px);opacity:0}}
+.card{animation:card 3s ease-in-out infinite alternate}@keyframes card{to{transform:translateY(-9px)}}
+.spin{animation:spin 7s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}
+.dash{stroke-dasharray:8 7;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-15}}
+@media(max-width:720px){#stage{grid-template-columns:1fr}.visual{grid-row:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">رحلة علمية تفاعلية</div><h1>رحلة الجدول الدوري</h1><p class="sub">من المحاولات الأولى إلى العناصر الـ118</p></header>
+<section id="stage" aria-live="polite">
+<div id="copy"><div id="year"></div><h2 id="title"></h2><p id="text"></p><div id="personline"></div></div>
+<div class="visual" id="visual">
+<div class="scene-art"><div id="art"></div><div class="art-symbol" id="symbol"></div><div class="art-caption" id="artcaption"></div></div>
+<div class="row"><div class="person-card"><svg class="avatar" id="avatar" viewBox="-40 -100 80 100" role="img" aria-label="رسم توضيحي"></svg><div><strong id="personname"></strong><small id="personnote"></small></div></div><img class="portrait" id="portrait" alt="" onerror="this.style.display='none'"></div>
+</div>
+<div id="grid-wrap"><div id="grid" aria-label="تطور عدد العناصر المعروفة"></div></div>
+</section>
+<div id="bar"><div id="fill"></div></div><div id="count"></div>
+<div class="controls"><button id="play">تشغيل الرحلة</button><button class="secondary" id="prev">السابق</button><button class="secondary" id="next">التالي</button><button class="secondary" id="voice">الصوت: متوقف</button></div>
+<div id="credit"></div>
+</main>
+<script>
+const W='https://commons.wikimedia.org/wiki/';
+const S=[
+["رحلة الجدول الدوري","من التصنيف إلى القانون الدوري","118 عنصراً، وقصة علمية بناها علماء من بلدان وأجيال مختلفة. لنكتشف كيف تحوّلت ملاحظات متفرقة إلى خريطة الكيمياء الحديثة.",0,"intro","رحلة عبر الزمن","🌌","رحلة عبر قرون من الاكتشاف"],
+["أنطوان لافوازييه","1789","نشر لافوازييه قائمة تضم 33 مادة اعتبرها عناصر، وساعد عمله على ترسيخ مفهوم العنصر الكيميائي وتنظيم المعرفة الكيميائية في عصره.",23,"lab","Antoine Lavoisier","⚗️","مختبر الكيمياء في القرن الثامن عشر","Lavoisier.jpg","ملكية عامة"],
+["يوهان دوبراينر","1817 – 1829","لاحظ أن بعض العناصر يمكن جمعها في ثلاثيات تتشابه في خواصها، وأن كتلة العنصر الأوسط تقارب متوسط كتلتي العنصرين الآخرين في بعض الحالات.",30,"triads","Johann Wolfgang Döbereiner","△","ثلاثيات العناصر المتشابهة"],
+["دو شانكورتوا","1862","رتّب العناصر وفق الكتلة الذرية على مسار حلزوني حول أسطوانة، ولاحظ تكراراً دورياً في الخواص؛ وكان عمله من المحاولات المبكرة لإظهار الدورية.",40,"helix","Alexandre-Émile Béguyer de Chancourtois","🧬","ترتيب حلزوني للعناصر"],
+["نيولاندز وأودلنغ","1864 – 1865","اقترح جون نيولاندز قانون الثمانيات، إذ لاحظ تكراراً في خواص العناصر عند ترتيبها بالكتلة الذرية. وفي الفترة نفسها قدّم ويليام أودلنغ ترتيباً جدولياً للعناصر.",50,"octaves","John Newlands · William Odling","🎼","تكرار الخواص كل ثمانية عناصر"],
+["لوتار ماير","1864 – 1870","درس العلاقة بين الكتلة الذرية والحجم الذري، وأظهر بيانياً أن خواص العناصر تتكرر بصورة دورية، بالتوازي مع تطور التصنيفات الدورية.",56,"graph","Julius Lothar Meyer","📈","الحجم الذري يتغير دورياً"],
+["ديمتري مندلييف","1869","نشر جدولاً رتّب فيه العناصر بحسب الكتلة الذرية مع مراعاة تشابه الخواص. ترك فراغات لعناصر لم تكن مكتشفة، وتنبأ بخصائص بعضها بدقة لافتة.",63,"table","Dmitri Mendeleev","▦","فراغات تنبأت بعناصر مجهولة","Dmitri_Mendeleev_1880s-1890s.jpg","صورة تاريخية"],
+["تحققت التنبؤات","1875 – 1886","اكتشاف الغاليوم عام 1875 والسكانديوم عام 1879 والجرمانيوم عام 1886 قدّم دعماً قوياً لتنبؤات مندلييف، وأظهر قيمة ترك الفراغات في الجدول.",66,"discovery","الغاليوم · السكانديوم · الجرمانيوم","✦","التنبؤ يتحول إلى اكتشاف"],
+["ويليام رامزي وزملاؤه","1894 – 1898","أسهم رامزي مع علماء آخرين في اكتشاف عدد من الغازات النبيلة وعزلها ودراسة خواصها، ما قاد إلى إضافة مجموعة جديدة إلى الجدول الدوري. وكان لاكتشاف الأرجون مع اللورد رايلي دور مهم في هذه القصة.",83,"gases","William Ramsay","◌","الغازات النبيلة","William_Ramsay.jpg","صورة تاريخية"],
+["هنري موزلي","1913","أظهرت دراسات موزلي للأشعة السينية أن العدد الذري، المرتبط بالشحنة النووية، هو الأساس الصحيح لترتيب العناصر؛ فحلّ ذلك مشكلات لم يحلّها ترتيب الكتل الذرية وحده.",86,"xray","Henry Moseley","✴","الأشعة السينية تكشف العدد الذري"],
+["نيلز بور","1913 وما بعدها","قدّم بور نموذجاً ذرياً كمّياً ساعد على تفسير أطياف الهيدروجين، وأسهمت أفكار البنية الإلكترونية لاحقاً في فهم العلاقة بين التوزيع الإلكتروني والدورية الكيميائية. تطور هذا الفهم مع ميكانيكا الكم.",92,"atom","Niels Bohr","⚛","النموذج الذري ومستويات الطاقة","Niels_Bohr.jpg","صورة تاريخية"],
+["غلين سيبورغ","1944","اقترح سيبورغ مفهوم سلسلة الأكتينيدات، ما ساعد على تنظيم العناصر الثقيلة ووضع الأكتينيدات في صف منفصل أسفل الجدول بالشكل المعروف اليوم.",96,"actinides","Glenn T. Seaborg","⚛","تنظيم العناصر الثقيلة","Glenn_Seaborg_-_1964.jpg","صورة تاريخية"],
+["العناصر فائقة الثقل","النصف الثاني من القرن العشرين – 2016","عملت فرق بحثية دولية على تصنيع عناصر فائقة الثقل والتحقق من وجودها. أعلنت IUPAC اعتماد أسماء العناصر 113 و115 و117 و118 عام 2016، وبذلك اكتمل الصف السابع.",118,"accelerator","فرق بحثية دولية · IUPAC","☄","مختبرات تصنيع العناصر الجديدة"],
+["الجدول الدوري اليوم","118 عنصراً","الجدول الدوري ليس عملاً لشخص واحد؛ إنه حصيلة ملاحظات وتجارب ونقاشات علمية امتدت قروناً. وكل خانة فيه تختصر قصة اكتشاف وفهماً أعمق لبنية المادة.",118,"final","قصة علمية مستمرة","✧","118 عنصراً في خريطة واحدة"]];
+
+/* الشخصيات: [لون الملبس، لون الشعر، تسريحة، لحية، ياقة] */
+const P={lab:['#7b3f55','#e8e8e8','wig',0,'cravat'],triads:['#35506b','#5a3b28','curl',3,'cravat'],helix:['#3d4a3a','#3b2a20','side',4,'bow'],
+newl:['#4a3b61','#2d211c','side',2,'bow'],odl:['#5a4632','#6b4a30','curl',3,'bow'],graph:['#2f3d55','#6b5038','side',2,'tie'],
+table:['#222c42','#b9b4aa','long',2,'tie'],gases:['#4b5563','#aaa','side',1,'tie'],xray:['#6b5a48','#4a3326','part',0,'tie'],
+atom:['#38445a','#7a5a3c','part',0,'tie'],actinides:['#e8eef5','#4a3528','short',0,'tie'],team:['#e8eef5','#222','short',0,'tie'],team2:['#e8eef5','#7a3f25','long',0,'tie']};
+function person(k){const[c,h,s,b,n]=P[k];
+const hair={wig:`<path d="M-20-70Q-22-99 0-97Q22-99 20-70L27-58H15V-80H-15V-58H-27Z" fill="${h}"/><circle cx="-22" cy="-66" r="7" fill="${h}"/><circle cx="22" cy="-66" r="7" fill="${h}"/>`,
+curl:[-13,-4,6,14].map(x=>`<circle cx="${x}" cy="-88" r="8" fill="${h}"/>`).join(''),
+side:`<path d="M-18-74Q-20-99 4-94Q21-93 18-74Q6-90-18-74" fill="${h}"/>`,
+part:`<path d="M-17-77Q-17-96-6-93Q18-99 17-77Q8-87-7-86Z" fill="${h}"/>`,
+short:`<path d="M-17-78Q-16-97 0-95Q17-96 17-78Q0-90-17-78" fill="${h}"/>`,
+long:`<path d="M-17-85Q-30-70-25-52L-14-62V-80H14V-62L25-52Q30-70 17-85Q0-105-17-85" fill="${h}"/>`}[s];
+const beard=[``,`<path d="M-12-64Q0-44 12-64Q0-56-12-64" fill="${h}"/>`,`<path d="M-17-69Q-20-35 0-30Q20-35 17-69Q0-54-17-69" fill="${h}"/>`,`<path d="M-17-80L-11-60M17-80L11-60" stroke="${h}" stroke-width="6"/>`,`<path d="M-9-63Q0-69 9-63" stroke="${h}" stroke-width="4" fill="none"/>`][b];
+return `<path d="M-30 0Q-30-55 0-55Q30-55 30 0Z" fill="${c}"/><path d="M-10-54L0-30L10-54Z" fill="#fff"/>`+
+(n=='tie'?`<path d="M-3-50H3L5-28L0-22L-5-28Z" fill="#55D6DF"/>`:n=='bow'?`<path d="M-9-52L9-44V-52L-9-44Z" fill="#111"/>`:`<path d="M-7-54Q0-30 7-54Z" fill="#ddd"/>`)+
+`<g class="head"><circle cx="0" cy="-74" r="18" fill="#dcae88"/>${hair}<circle cx="-6" cy="-76" r="2"/><circle cx="6" cy="-76" r="2"/><path d="M-6-65Q0-61 6-65" stroke="#754c42" fill="none"/>${beard}</g>
+<path class="arm" d="M22-44L36-18L52-25" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>`}
+
+const at=(k,x,sc=1.5)=>`<g transform="translate(${x} 245) scale(${sc})">${person(k)}</g>`;
+const flask=(x,c)=>`<path d="M${x} 160h14v25l20 36q3 8-6 8h-42q-9 0-6-8l20-36Z" fill="${c}55" stroke="#A8DCE5" stroke-width="2"/>`+[0,1,2].map(i=>`<circle class="bub" style="animation-delay:${i*.8}s" cx="${x+3+i*4}" cy="205" r="3" fill="${c}"/>`).join('');
+const cards=(a,x,y)=>a.map((t,i)=>`<g class="card" style="animation-delay:${i*.35}s"><rect x="${x+i*44}" y="${y}" width="38" height="46" rx="5" fill="#10192D" stroke="#55D6DF"/><text x="${x+i*44+19}" y="${y+29}" fill="#fff" font-size="17" text-anchor="middle">${t}</text></g>`).join('');
+const atom=(x,y)=>`<g fill="none" stroke="#55D6DF"><circle cx="${x}" cy="${y}" r="9" fill="#B8A1D9"/>${[28,48,68].map((r,i)=>`<circle cx="${x}" cy="${y}" r="${r}"/><g class="spin" style="animation-duration:${3+i*2}s"><circle cx="${x}" cy="${y}" r="${r}" stroke="none"/><circle cx="${x+r}" cy="${y}" r="5" fill="#A8DCE5"/></g>`).join('')}</g>`;
+const shelf=`<path d="M20 70H150M20 120H150" stroke="#8a6a4a" stroke-width="6"/>`+[30,60,95,125].map((x,i)=>`<rect x="${x}" y="${i%2?92:40}" width="17" height="27" rx="4" fill="${i%2?'#B8A1D9':'#55D6DF'}66"/>`).join('');
+const win=`<path d="M290 130V55Q330 10 370 55V130Z" fill="#1d3b66" stroke="#8a6a4a" stroke-width="5"/><path d="M330 33V130M290 85H370" stroke="#8a6a4a" stroke-width="3"/>`;
+const A={
+intro:()=>[...Array(24)].map((_,i)=>`<circle cx="${i*67%400}" cy="${i*43%150}" r="2" fill="#fff"/>`).join('')+atom(200,100)+cards(['H','O','Fe','Au'],115,190),
+lab:()=>shelf+win+at('lab',120)+flask(260,'#55D6DF')+flask(320,'#B8A1D9'),
+triads:()=>shelf+win+at('triads',95)+cards(['Li','Na','K'],220,120)+flask(310,'#55D6DF'),
+helix:()=>win+at('helix',95)+`<rect x="240" y="40" width="90" height="180" rx="30" fill="#ffffff10" stroke="#aaa"/><path class="dash" d="M240 60q45 25 90 10M240 100q45 25 90 10M240 140q45 25 90 10M240 180q45 25 90 10" stroke="#55D6DF" stroke-width="4" fill="none"/>`,
+octaves:()=>cards(['H','Li','Be','B','C','N','O','F'],28,35)+at('newl',95)+at('odl',305),
+graph:()=>shelf+at('graph',95)+`<path d="M200 40V180H380" stroke="#aaa" fill="none"/><path class="dash" d="M205 165L230 60L250 150L275 55L300 145L335 45L365 140" stroke="#55D6DF" stroke-width="3" fill="none"/>`,
+table:()=>shelf+win+at('table',90)+cards(['B','Al','?','In'],195,135)+cards(['C','Si','?','Sn'],195,188),
+discovery:()=>shelf+win+cards(['Ga','Sc','Ge'],135,100)+flask(70,'#B8A1D9')+flask(320,'#55D6DF'),
+gases:()=>shelf+at('gases',100)+['Ne','Ar','Kr','Xe'].map((t,i)=>`<g class="card" style="animation-delay:${i*.4}s"><rect x="${190+i*48}" y="80" width="30" height="120" rx="15" fill="${['#ff7a59','#B8A1D9','#A8DCE5','#55D6DF'][i]}55" stroke="#fff"/><text x="${205+i*48}" y="145" fill="#fff" text-anchor="middle">${t}</text></g>`).join(''),
+xray:()=>shelf+at('xray',90)+`<ellipse cx="240" cy="130" rx="45" ry="28" fill="#55D6DF22" stroke="#A8DCE5"/><path class="dash" d="M285 130L370 80M285 130L375 130M285 130L370 180" stroke="#B8A1D9" stroke-width="3"/>`,
+atom:()=>win+at('atom',85)+atom(260,120),
+actinides:()=>shelf+at('actinides',80)+cards(['Ac','Th','Pa','U','Np','Pu'],130,110)+flask(330,'#55D6DF'),
+accelerator:()=>`<ellipse cx="200" cy="100" rx="170" ry="65" fill="none" stroke="#38507a" stroke-width="20"/><ellipse class="dash" cx="200" cy="100" rx="170" ry="65" fill="none" stroke="#55D6DF" stroke-width="4"/>`+at('team',120,1.3)+at('team2',265,1.3)+cards(['Nh','Mc','Ts','Og'],114,65),
+final:()=>cards(['H','C','O','Fe','U','Og'],70,45)+at('lab',60,1)+at('table',150,1.15)+at('atom',245,1)+at('team2',335,1)};
+
+const $=id=>document.getElementById(id),grid=$('grid'),cells=[];
+function pos(z){if(z>=57&&z<=71)return[9,z-54];if(z>=89&&z<=103)return[10,z-86];const s=[1,3,11,19,37,55,87];let p=0;while(p<6&&z>=s[p+1])p++;let i=z-s[p],c;if(p===0)c=z===1?1:18;else if(p<3)c=i<2?i+1:i+11;else if(p<5)c=i+1;else c=i<2?i+1:i-13;return[p+1,c]}
+for(let z=1;z<=118;z++){const d=document.createElement('div'),[r,c]=pos(z);d.style.gridRow=r;d.style.gridColumn=c;grid.appendChild(d);cells[z]=d}
+let n=0,t=0,run=false,voice=false,last=0,utter;const D=9,tts='speechSynthesis'in window;
+function speak(){if(!tts)return;speechSynthesis.cancel();if(voice&&run){utter=new SpeechSynthesisUtterance(S[n][0]+". "+S[n][2]);utter.lang='ar-SA';utter.rate=.92;speechSynthesis.speak(utter)}}
+function show(i){n=Math.max(0,Math.min(S.length-1,i));t=0;
+const[title,year,desc,count,kind,who,sym,cap,img,lic]=S[n];
+$('title').textContent=title;$('year').textContent=year;$('text').textContent=desc;$('personline').textContent=who;
+$('symbol').textContent=sym;$('artcaption').textContent=cap;
+$('art').innerHTML=`<svg viewBox="0 0 400 270" role="img" aria-label="${cap}"><rect width="400" height="270" fill="#14284a"/>${A[kind]()}<rect y="230" width="400" height="40" fill="#3a2c2b"/></svg>`;
+const key=kind=='octaves'?'newl':kind=='accelerator'?'team':kind=='discovery'||kind=='intro'||kind=='final'?'table':kind;
+$('avatar').innerHTML=person(key);
+$('personname').textContent=who;$('personnote').textContent=img?'صورة تاريخية ورسم توضيحي':'رسم توضيحي؛ لا يمثل صورة تاريخية أصلية';
+const p=$('portrait');if(img){p.style.display='block';p.alt='صورة تاريخية لـ '+who;p.src=W+'Special:FilePath/'+img;
+$('credit').innerHTML=`مصدر الصورة: <a style="color:#55D6DF" target="_blank" rel="noopener" href="${W}File:${img}">Wikimedia Commons</a> · ${lic}`}
+else{p.removeAttribute('src');p.style.display='none';$('credit').textContent='الشخصية المرسومة توضيحية وليست صورة أصلية للعالم.'}
+for(const id of['copy','visual']){const e=$(id);e.classList.remove('fade');void e.offsetWidth;e.classList.add('fade')}
+cells.forEach((d,z)=>d.className='c'+(z<=count?' on'+(z>count-8?' new':''):''));
+if(kind=='table')[21,31,32].forEach(z=>cells[z].className='c gap');
+$('count').textContent=`المشهد ${n+1} من ${S.length} · ${count} عنصراً مميزاً في خط الزمن`;
+speak()}
+function set(v){run=v;last=0;$('play').textContent=v?'إيقاف مؤقت':'تشغيل الرحلة';speak()}
+function tick(now){const dt=Math.min((now-(last||now))/1000,.1);last=now;
+if(run){t+=dt;if(t>=D&&!(voice&&tts&&speechSynthesis.speaking)){if(n<S.length-1)show(n+1);else set(false)}}
+$('fill').style.width=(n+Math.min(t/D,1))/S.length*100+'%';requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!run&&n===S.length-1)show(0);set(!run)};
+$('next').onclick=()=>show(n+1);$('prev').onclick=()=>show(n-1);
+$('voice').onclick=()=>{voice=!voice;$('voice').textContent='الصوت: '+(voice?'يعمل':'متوقف');speak()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)set(false)});
+show(0);requestAnimationFrame(tick);
+</script>
+</body>
+</html>
