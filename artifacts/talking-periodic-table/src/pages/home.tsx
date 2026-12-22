@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'wouter';
 import { Search, X, ArrowDownLeft, FlaskConical, Layers3 } from 'lucide-react';
 import { categories, elements, type CategoryKey, type ElementRecord } from '@/data/elements';
+import PeriodicGuide from '@/components/PeriodicGuide';
 
 const colors = Object.fromEntries(categories.map((item) => [item.key, item.color])) as Record<CategoryKey, string>;
 
@@ -55,8 +56,8 @@ export default function HomePage() {
               استكشف العناصر الـ١١٨، من أبسط الذرات إلى أثقلها. معرفة علمية موثّقة، بصوت عربي يعرّفك بنفسه.
             </p>
             <p className="mt-4 max-w-xl text-sm leading-8 text-[#586568] md:text-base">
-  الجدول الدوري الناطق هو موسوعة كيميائية عربية تفاعلية تضم العناصر الكيميائية الـ118، وتتيح استكشاف خصائص كل عنصر ومعلوماته ومصادر وجوده، مع إمكانية الاستماع إلى تعريف صوتي باللغة العربية. يهدف الموقع إلى تقديم الكيمياء بطريقة تعليمية مبسطة وتفاعلية، تجمع بين المعرفة العلمية والتجربة الصوتية.
-</p>
+              الجدول الدوري الناطق هو موسوعة كيميائية عربية تفاعلية تضم العناصر الكيميائية الـ118، وتتيح استكشاف خصائص كل عنصر ومعلوماته ومصادر وجوده، مع إمكانية الاستماع إلى تعريف صوتي باللغة العربية. يهدف الموقع إلى تقديم الكيمياء بطريقة تعليمية مبسطة وتفاعلية، تجمع بين المعرفة العلمية والتجربة الصوتية.
+            </p>
           </div>
           <div className="grid grid-cols-3 border-y border-[#c9c1b1] py-4 text-center md:pb-1">
             <div className="border-l border-[#c9c1b1]"><div className="display-font text-3xl text-[#25363b]">١١٨</div><div className="mt-1 text-[11px] text-[#687273]">عنصرًا موثقًا</div></div>
@@ -64,37 +65,8 @@ export default function HomePage() {
             <div><div className="display-font text-3xl text-[#25363b]">١</div><div className="mt-1 text-[11px] text-[#687273]">مرجع عربي مفتوح</div></div>
           </div>
         </div>
-     
       </section>
-
-      {/* رحلة الجدول الدوري */}
-      <section className="mx-auto max-w-[1440px] px-4 pt-7 md:px-10">
-        <a
-          href="/journey.html"
-          className="group flex flex-col gap-4 border border-[#c9c1b1] bg-[#f3efe5] p-5 no-underline transition hover:border-[#315d52] md:flex-row md:items-center md:justify-between md:p-7"
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#315d52] text-[#f5f1e7]">
-              <FlaskConical size={28} />
-            </div>
-            <div>
-              <div className="mb-1 text-[11px] text-[#8e7140]">اكتشف تاريخ الكيمياء</div>
-              <h2 className="display-font text-2xl text-[#25363b]">
-                رحلة الجدول الدوري
-              </h2>
-              <p className="mt-1 text-xs leading-6 text-[#586568]">
-                من المحاولات الأولى إلى اكتشاف العناصر الـ118.
-              </p>
-            </div>
-          </div>
-          <span className="self-start border border-[#315d52] px-5 py-3 text-sm text-[#315d52] transition group-hover:bg-[#315d52] group-hover:text-white md:self-auto">
-            ابدأ الرحلة ←
-          </span>
-        </a>
-      </section>
-
       <section className="mx-auto max-w-[1440px] px-4 py-8 md:px-10 md:py-12" aria-labelledby="table-title">
-
         <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <div className="eyebrow mb-2">قاعة العناصر</div>
@@ -112,6 +84,7 @@ export default function HomePage() {
               {query && <button type="button" onClick={() => setQuery('')} aria-label="مسح البحث" data-testid="button-clear-search" className="absolute left-2 top-1/2 -translate-y-1/2 p-1 text-[#6e7775]"><X size={14} /></button>}
             </label>
             <span className="mono-font text-xs text-[#73807d]" data-testid="text-result-count">{visibleElements.length} / 118</span>
+            <div id="guide-switch-slot" />
           </div>
         </div>
         <div className="mb-5 flex gap-2 overflow-x-auto pb-2" role="group" aria-label="تصفية حسب العائلة الكيميائية">
@@ -126,7 +99,7 @@ export default function HomePage() {
           ))}
         </div>
         <div className="mb-3 flex items-center gap-2 text-[11px] text-[#77817e]"><Layers3 size={14} />مواضع العناصر محفوظة وفق المجموعات والدورات</div>
-        <div className="table-scroll border border-[#d5cebf] bg-[#e7e3d8] p-2 md:p-4" data-testid="periodic-table">
+        <div className="table-scroll relative border border-[#d5cebf] bg-[#e7e3d8] p-2 md:p-4" data-testid="periodic-table">
           <div className="periodic-grid" dir="ltr">
             {mainElements.map((element) => <ElementTile key={element.number} element={element} />)}
           </div>
@@ -135,6 +108,7 @@ export default function HomePage() {
             {actinides.length > 0 && <div className="flex min-w-[740px] items-center gap-3"><span className="w-[92px] shrink-0 text-[10px] text-[#727c78]">الأكتينيدات</span><div className="series-grid">{actinides.map((element) => <ElementTile key={element.number} element={element} series />)}</div></div>}
           </div>
           {visibleElements.length === 0 && <div className="px-6 py-12 text-center text-sm text-[#65716f]" role="status" data-testid="status-no-results">لا توجد عناصر تطابق البحث. جرّب اسمًا أو رمزًا آخر.</div>}
+          <PeriodicGuide />
         </div>
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-b border-[#d5cebf] pb-5">
           {categories.map((item) => <span key={item.key} className="flex items-center gap-1.5 text-[10px] text-[#64706e]"><i className="h-2.5 w-2.5" style={{ background: colors[item.key] }} />{item.labelAr}</span>)}
