@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Atom, BookOpen, Info } from 'lucide-react';
+import { Atom, BookOpen, Gamepad2, Info } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -19,6 +19,9 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link href="/" data-testid="link-periodic-table" className={`flex items-center gap-1.5 px-2 py-2 transition-colors hover:text-[#ddc48c] ${location === '/' ? 'text-[#ddc48c]' : 'text-[#e5e2d9]'}`}>
               <BookOpen size={15} /><span>الجدول الدوري</span>
             </Link>
+            <a href="/games.html" data-testid="link-games" className="flex items-center gap-1.5 px-2 py-2 text-[#e5e2d9] transition-colors hover:text-[#ddc48c]">
+              <Gamepad2 size={15} /><span>ألعاب الكيمياء</span>
+            </a>
             <Link href="/about" data-testid="link-about" className={`flex items-center gap-1.5 px-2 py-2 transition-colors hover:text-[#ddc48c] ${location === '/about' ? 'text-[#ddc48c]' : 'text-[#e5e2d9]'}`}>
               <Info size={15} /><span>عن الموسوعة</span>
             </Link>
