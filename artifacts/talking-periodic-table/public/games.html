@@ -1,0 +1,772 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الجدول الدوري الناطق | ألعاب تفاعلية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0b111e',
+              900: '#111a2b',
+              800: '#162033',
+              700: '#22304a',
+            },
+            cyanAccent: '#22d3ee',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #0b111e;
+      --bg-card: #111a2b;
+      --bg-surface: #162033;
+      --border-color: #22304a;
+      --accent: #22d3ee;
+
+      /* ألوان العائلات الكيميائية المطابقة للموقع */
+      --alkali: #f87171;
+      --alkaline: #fbbf24;
+      --transition: #38bdf8;
+      --post-transition: #818cf8;
+      --metalloid: #c084fc;
+      --nonmetal: #34d399;
+      --halogen: #f472b6;
+      --noble: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(56, 189, 248, 0.06) 0%, transparent 45%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* بطاقة العنصر الكيميائي */
+    .el-card {
+      position: relative;
+      border-radius: 0.75rem;
+      border: 1.5px solid var(--family-color, #22304a);
+      background: linear-gradient(155deg, color-mix(in srgb, var(--family-color, #22304a) 18%, #111a2b) 0%, rgba(11, 17, 30, 0.92) 100%);
+      transition: transform 0.2s ease, opacity 0.25s ease, box-shadow 0.2s ease, filter 0.25s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .el-card:hover:not(.eliminated) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--family-color, #22d3ee) 45%, transparent);
+    }
+
+    .el-card.eliminated {
+      opacity: 0.22;
+      filter: grayscale(0.85);
+      transform: scale(0.96);
+    }
+
+    .el-card.eliminated::after {
+      content: "✕";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: rgba(248, 113, 113, 0.85);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+
+    .el-card.guess-mode:not(.eliminated) {
+      animation: pulseGuess 1.6s infinite;
+      border-color: #22d3ee;
+    }
+
+    @keyframes pulseGuess {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45); }
+      50% { box-shadow: 0 0 16px 3px rgba(34, 211, 238, 0.55); }
+    }
+
+    /* خلايا البينغو */
+    .bingo-cell.marked {
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.3), rgba(14, 116, 144, 0.45)) !important;
+      border-color: #22d3ee !important;
+      box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.28), 0 0 12px rgba(34, 211, 238, 0.25);
+    }
+
+    .bingo-cell.win-cell {
+      animation: winPulse 1s infinite alternate;
+      border-color: #34d399 !important;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.65) !important;
+    }
+
+    @keyframes winPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    /* شريط التمرير المخصص */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0b111e; }
+    ::-webkit-scrollbar-thumb { background: #22304a; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+
+    /* تأثير احتفالي بسيط */
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      z-index: 100;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="font-arabic antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-40 border-b border-navy-700/80 bg-navy-900/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <!-- الشعار والعنوان -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-400/40 bg-cyan-400/10 shadow-[0_0_18px_rgba(34,211,238,0.2)]">
+          <svg class="h-6 w-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" />
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)" />
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-slate-100 sm:text-xl">
+            الجدول الدوري الناطق <span class="font-normal text-cyan-400">| ألعاب تفاعلية</span>
+          </h1>
+          <p class="text-xs text-slate-400">موسوعة الكيمياء العربية — تعلّم العناصر باللعب والتحدي</p>
+        </div>
+      </div>
+
+      <!-- أزرار التبديل بين اللعبتين -->
+      <nav class="flex items-center gap-2 rounded-xl border border-navy-700 bg-navy-950/70 p-1">
+        <button id="tab-guess" onclick="switchGame('guess')"
+          class="flex items-center gap-2 rounded-lg bg-cyan-400 px-4 py-2 text-sm font-bold text-navy-950 shadow-[0_0_14px_rgba(34,211,238,0.35)] transition">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4" />
+            <circle cx="12" cy="16.5" r=".6" fill="currentColor" />
+          </svg>
+          خمن العنصر
+        </button>
+        <button id="tab-bingo" onclick="switchGame('bingo')"
+          class="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-slate-300 transition hover:bg-navy-800 hover:text-white">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          بينغو العناصر
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+
+    <!-- ==================== اللعبة 1: خمن العنصر (Guess Who?) ==================== -->
+    <section id="game-guess" class="space-y-6">
+      <!-- شريط المقدمة والإحصائيات -->
+      <div class="flex flex-col justify-between gap-4 rounded-2xl border border-navy-700 bg-navy-900/80 p-4 sm:flex-row sm:items-center sm:p-5">
+        <div>
+          <h2 class="text-xl font-bold text-white">لعبة خمن العنصر <span class="text-sm font-normal text-cyan-400">(Guess Who?)</span></h2>
+          <p class="mt-1 text-sm text-slate-400">اختار الكمبيوتر عنصراً سرياً. اطرح أسئلة (نعم / لا) واستبعد البطاقات لتكتشفه، أو انقر على البطاقة لاستبعادها يدوياً.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="rounded-xl border border-navy-700 bg-navy-950 px-4 py-2 text-center">
+            <div class="text-xs text-slate-400">الأسئلة</div>
+            <div id="guess-q-count" class="text-lg font-bold text-cyan-400">0</div>
+          </div>
+          <div class="rounded-xl border border-navy-700 bg-navy-950 px-4 py-2 text-center">
+            <div class="text-xs text-slate-400">المتبقي</div>
+            <div id="guess-remaining" class="text-lg font-bold text-emerald-400">24</div>
+          </div>
+          <button id="btn-final-guess" onclick="toggleGuessMode()"
+            class="rounded-xl border border-cyan-400/50 bg-cyan-400/15 px-4 py-2.5 text-sm font-bold text-cyan-300 transition hover:bg-cyan-400 hover:text-navy-950">
+            تخمين نهائي
+          </button>
+          <button onclick="initGuessGame()"
+            class="rounded-xl border border-navy-700 bg-navy-800 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white">
+            جولة جديدة
+          </button>
+        </div>
+      </div>
+
+      <!-- تنبيه وضع التخمين النهائي -->
+      <div id="guess-mode-banner" class="hidden items-center justify-between rounded-xl border border-cyan-400/60 bg-cyan-400/10 px-4 py-3 text-sm text-cyan-200">
+        <span class="font-semibold">أنت الآن في وضع التخمين النهائي! انقر على البطاقة التي تعتقد أنها العنصر السري.</span>
+        <button onclick="toggleGuessMode()" class="rounded-lg bg-navy-900 px-3 py-1 text-xs font-bold text-slate-300 hover:text-white">إلغاء</button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- لوحة البطاقات الـ 24 -->
+        <div class="lg:col-span-8">
+          <div id="guess-board" class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6 sm:gap-3">
+            <!-- تُملأ عبر JavaScript -->
+          </div>
+        </div>
+
+        <!-- لوحة الأسئلة والسجل -->
+        <aside class="space-y-4 lg:col-span-4">
+          <div class="rounded-2xl border border-navy-700 bg-navy-900/85 p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="font-bold text-white">اطرح سؤالاً على الكمبيوتر</h3>
+              <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <input id="auto-eliminate" type="checkbox" checked class="h-4 w-4 accent-cyan-400" />
+                استبعاد تلقائي
+              </label>
+            </div>
+            <div id="question-buttons" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              <!-- أزرار الأسئلة -->
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-navy-700 bg-navy-900/85 p-4">
+            <h3 class="mb-3 font-bold text-white">سجل الأسئلة والإجابات</h3>
+            <div id="question-log" class="max-h-56 space-y-2 overflow-y-auto pl-1 text-sm">
+              <p class="text-center text-xs text-slate-500">لم تطرح أي سؤال بعد...</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== اللعبة 2: بينغو الجدول الدوري ==================== -->
+    <section id="game-bingo" class="hidden space-y-6">
+      <div class="flex flex-col justify-between gap-4 rounded-2xl border border-navy-700 bg-navy-900/80 p-4 sm:flex-row sm:items-center sm:p-5">
+        <div>
+          <h2 class="text-xl font-bold text-white">بينغو الجدول الدوري <span class="text-sm font-normal text-cyan-400">(Periodic Bingo)</span></h2>
+          <p class="mt-1 text-sm text-slate-400">اسحب عنصراً جديداً وحدده على لوحتك. أكمل 5 مربعات متتالية (أفقياً، عمودياً، أو قطرياً) للفوز!</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2 rounded-xl border border-navy-700 bg-navy-950 p-1 text-xs">
+            <button id="bingo-mode-classic" onclick="setBingoMode('classic')"
+              class="rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950 transition">
+              كلاسيكي (رمز)
+            </button>
+            <button id="bingo-mode-clue" onclick="setBingoMode('clue')"
+              class="rounded-lg px-3 py-1.5 font-semibold text-slate-300 transition hover:text-white">
+              تحدي (تلميح فقط)
+            </button>
+          </div>
+          <button onclick="initBingoGame()"
+            class="rounded-xl border border-navy-700 bg-navy-800 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white">
+            لوحة جديدة
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- لوحة البينغو 5×5 -->
+        <div class="lg:col-span-8">
+          <div id="bingo-board" class="mx-auto grid max-w-2xl grid-cols-5 gap-2 sm:gap-3">
+            <!-- تُملأ عبر JavaScript -->
+          </div>
+        </div>
+
+        <!-- لوحة السحب -->
+        <aside class="space-y-4 lg:col-span-4">
+          <div class="rounded-2xl border border-navy-700 bg-navy-900/85 p-5 text-center">
+            <div class="text-xs font-medium text-slate-400">العنصر المسحوب حالياً</div>
+            <div id="bingo-current-display" class="my-4 flex min-h-[140px] flex-col items-center justify-center rounded-2xl border border-dashed border-navy-700 bg-navy-950/70 p-4">
+              <span class="text-sm text-slate-500">اضغط على "سحب عنصر جديد" للبدء</span>
+            </div>
+            <button onclick="drawBingoElement()" id="btn-draw-bingo"
+              class="w-full rounded-xl bg-cyan-400 py-3 text-base font-bold text-navy-950 shadow-[0_0_20px_rgba(34,211,238,0.35)] transition hover:bg-cyan-300 active:scale-[0.98]">
+              سحب عنصر جديد
+            </button>
+            <div class="mt-3 flex justify-between text-xs text-slate-400">
+              <span>المسحوب: <strong id="bingo-drawn-count" class="text-cyan-400">0</strong></span>
+              <span>المتبقي بالسحب: <strong id="bingo-pool-count" class="text-slate-200">24</strong></span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-navy-700 bg-navy-900/85 p-4">
+            <h3 class="mb-3 text-sm font-bold text-white">آخر العناصر المسحوبة</h3>
+            <div id="bingo-history" class="flex min-h-[44px] flex-wrap gap-2">
+              <span class="text-xs text-slate-500">لا يوجد سجل بعد.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- دليل ألوان العائلات الكيميائية (مطابق للموقع) -->
+    <footer class="mt-10 rounded-2xl border border-navy-700/80 bg-navy-900/60 px-4 py-3.5">
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-300">
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#f87171]"></span> الفلزات القلوية</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#fbbf24]"></span> الفلزات القلوية الترابية</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#38bdf8]"></span> الفلزات الانتقالية</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#818cf8]"></span> الفلزات بعد الانتقالية</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#c084fc]"></span> أشباه الفلزات</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#34d399]"></span> اللافلزات</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#f472b6]"></span> الهالوجينات</span>
+        <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-[#a78bfa]"></span> الغازات النبيلة</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- نافذة النتيجة (Modal) -->
+  <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-navy-700 bg-navy-900 p-6 text-center shadow-2xl">
+      <div id="modal-badge" class="mx-auto mb-3 inline-flex h-16 w-16 items-center justify-center rounded-2xl text-3xl"></div>
+      <h3 id="modal-title" class="text-2xl font-bold text-white"></h3>
+      <p id="modal-subtitle" class="mt-1.5 text-sm text-slate-300"></p>
+      <div id="modal-details" class="my-5 rounded-xl border border-navy-700 bg-navy-950 p-4 text-sm"></div>
+      <button id="modal-action" class="w-full rounded-xl bg-cyan-400 py-3 font-bold text-navy-950 transition hover:bg-cyan-300">
+        لعب جولة جديدة
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== بيانات الـ 24 عنصراً ====================
+    const ELEMENTS = [
+      { z: 1, sym: 'H', name: 'هيدروجين', mass: '1.008', family: 'nonmetal', familyAr: 'لافلز', period: 1, state: 'gas', isMetal: false, clue: 'أخف عنصر في الكون ويشكل وقود النجوم' },
+      { z: 2, sym: 'He', name: 'هيليوم', mass: '4.003', family: 'noble', familyAr: 'غاز نبيل', period: 1, state: 'gas', isMetal: false, clue: 'غاز نبيل خفيف يُستخدم في نفخ البالونات' },
+      { z: 3, sym: 'Li', name: 'ليثيوم', mass: '6.941', family: 'alkali', familyAr: 'فلز قلوي', period: 2, state: 'solid', isMetal: true, clue: 'أخف فلز ويُستخدم في بطاريات الهواتف' },
+      { z: 6, sym: 'C', name: 'كربون', mass: '12.01', family: 'nonmetal', familyAr: 'لافلز', period: 2, state: 'solid', isMetal: false, clue: 'أساس الحياة العضوية ويشكل الألماس والغرافيت' },
+      { z: 7, sym: 'N', name: 'نيتروجين', mass: '14.01', family: 'nonmetal', familyAr: 'لافلز', period: 2, state: 'gas', isMetal: false, clue: 'يشكل حوالي 78% من الهواء الذي نتنفسه' },
+      { z: 8, sym: 'O', name: 'أكسجين', mass: '16.00', family: 'nonmetal', familyAr: 'لافلز', period: 2, state: 'gas', isMetal: false, clue: 'غاز ضروري للتنفس وعملية الاحتراق' },
+      { z: 9, sym: 'F', name: 'فلور', mass: '19.00', family: 'halogen', familyAr: 'هالوجين', period: 2, state: 'gas', isMetal: false, clue: 'أكثر العناصر كهرسلبية ويُضاف لمعجون الأسنان' },
+      { z: 10, sym: 'Ne', name: 'نيون', mass: '20.18', family: 'noble', familyAr: 'غاز نبيل', period: 2, state: 'gas', isMetal: false, clue: 'غاز نبيل يتوهج باللون الأحمر البرتقالي في اللافتات' },
+      { z: 11, sym: 'Na', name: 'صوديوم', mass: '22.99', family: 'alkali', familyAr: 'فلز قلوي', period: 3, state: 'solid', isMetal: true, clue: 'فلز قلوي نشط يتحد مع الكلور لتكوين ملح الطعام' },
+      { z: 12, sym: 'Mg', name: 'مغنيسيوم', mass: '24.31', family: 'alkaline', familyAr: 'فلز قلوي ترابي', period: 3, state: 'solid', isMetal: true, clue: 'فلز خفيف يحترق بلهب أبيض ساطع ويوجد في الكلوروفيل' },
+      { z: 13, sym: 'Al', name: 'ألمنيوم', mass: '26.98', family: 'post-transition', familyAr: 'فلز بعد انتقالي', period: 3, state: 'solid', isMetal: true, clue: 'أكثر الفلزات وفرة في قشرة الأرض ويُستخدم في الطائرات' },
+      { z: 14, sym: 'Si', name: 'سيليكون', mass: '28.09', family: 'metalloid', familyAr: 'شبه فلز', period: 3, state: 'solid', isMetal: false, clue: 'شبه فلز أساسي في صناعة الرقائق الإلكترونية والزجاج' },
+      { z: 15, sym: 'P', name: 'فسفور', mass: '30.97', family: 'nonmetal', familyAr: 'لافلز', period: 3, state: 'solid', isMetal: false, clue: 'لافلز يوجد في أعواد الثقاب والحمض النووي' },
+      { z: 16, sym: 'S', name: 'كبريت', mass: '32.07', family: 'nonmetal', familyAr: 'لافلز', period: 3, state: 'solid', isMetal: false, clue: 'عنصر أصفر اللون يوجد بكثرة قرب البراكين' },
+      { z: 17, sym: 'Cl', name: 'كلور', mass: '35.45', family: 'halogen', familyAr: 'هالوجين', period: 3, state: 'gas', isMetal: false, clue: 'هالوجين أخضر مصفر يُستخدم لتعقيم مياه المسابح' },
+      { z: 18, sym: 'Ar', name: 'أرغون', mass: '39.95', family: 'noble', familyAr: 'غاز نبيل', period: 3, state: 'gas', isMetal: false, clue: 'ثالث أكثر غاز وفرة في الغلاف الجوي' },
+      { z: 19, sym: 'K', name: 'بوتاسيوم', mass: '39.10', family: 'alkali', familyAr: 'فلز قلوي', period: 4, state: 'solid', isMetal: true, clue: 'فلز قلوي مهم للعضلات ويوجد بكثرة في الموز' },
+      { z: 20, sym: 'Ca', name: 'كالسيوم', mass: '40.08', family: 'alkaline', familyAr: 'فلز قلوي ترابي', period: 4, state: 'solid', isMetal: true, clue: 'العنصر الأساسي في بناء العظام والأسنان' },
+      { z: 26, sym: 'Fe', name: 'حديد', mass: '55.85', family: 'transition', familyAr: 'فلز انتقالي', period: 4, state: 'solid', isMetal: true, clue: 'فلز انتقالي يدخل في صناعة الصلب والهيموغلوبين بالدم' },
+      { z: 29, sym: 'Cu', name: 'نحاس', mass: '63.55', family: 'transition', familyAr: 'فلز انتقالي', period: 4, state: 'solid', isMetal: true, clue: 'فلز أحمر برتقالي ممتاز لتوصيل الكهرباء' },
+      { z: 30, sym: 'Zn', name: 'خارصين', mass: '65.38', family: 'transition', familyAr: 'فلز انتقالي', period: 4, state: 'solid', isMetal: true, clue: 'فلز يُستخدم في طلاء الحديد لحمايته من الصدأ' },
+      { z: 47, sym: 'Ag', name: 'فضة', mass: '107.87', family: 'transition', familyAr: 'فلز انتقالي', period: 5, state: 'solid', isMetal: true, clue: 'أفضل الفلزات توصيلاً للكهرباء والحرارة ويُستخدم في الحلي' },
+      { z: 53, sym: 'I', name: 'يود', mass: '126.90', family: 'halogen', familyAr: 'هالوجين', period: 5, state: 'solid', isMetal: false, clue: 'هالوجين صلب يتسامى لبخار بنفسجي ومهم للغدة الدرقية' },
+      { z: 80, sym: 'Hg', name: 'زئبق', mass: '200.59', family: 'transition', familyAr: 'فلز انتقالي', period: 6, state: 'liquid', isMetal: true, clue: 'الفلز الوحيد السائل في درجة حرارة الغرفة' },
+    ];
+
+    const FAMILY_COLORS = {
+      alkali: '#f87171',
+      alkaline: '#fbbf24',
+      transition: '#38bdf8',
+      'post-transition': '#818cf8',
+      metalloid: '#c084fc',
+      nonmetal: '#34d399',
+      halogen: '#f472b6',
+      noble: '#a78bfa',
+    };
+
+    const QUESTIONS = [
+      { id: 'isMetal', text: 'هل هو فلز؟', check: el => el.isMetal },
+      { id: 'isNonmetalGroup', text: 'هل هو لافلز / هالوجين / غاز نبيل؟', check: el => ['nonmetal', 'halogen', 'noble'].includes(el.family) },
+      { id: 'isGas', text: 'هل هو غاز في الظروف العادية؟', check: el => el.state === 'gas' },
+      { id: 'isLiquid', text: 'هل هو سائل في الظروف العادية؟', check: el => el.state === 'liquid' },
+      { id: 'zGt20', text: 'هل عدده الذري أكبر من 20؟', check: el => el.z > 20 },
+      { id: 'zGt40', text: 'هل عدده الذري أكبر من 40؟', check: el => el.z > 40 },
+      { id: 'period1to3', text: 'هل يقع في الدورة 1 إلى 3؟', check: el => el.period <= 3 },
+      { id: 'isTransition', text: 'هل هو من الفلزات الانتقالية؟', check: el => el.family === 'transition' },
+      { id: 'isAlkaliGroup', text: 'هل هو فلز قلوي أو قلوي ترابي؟', check: el => ['alkali', 'alkaline'].includes(el.family) },
+    ];
+
+    // ==================== التنقل بين اللعبتين ====================
+    function switchGame(game) {
+      const guessSection = document.getElementById('game-guess');
+      const bingoSection = document.getElementById('game-bingo');
+      const tabGuess = document.getElementById('tab-guess');
+      const tabBingo = document.getElementById('tab-bingo');
+
+      const activeCls = 'flex items-center gap-2 rounded-lg bg-cyan-400 px-4 py-2 text-sm font-bold text-navy-950 shadow-[0_0_14px_rgba(34,211,238,0.35)] transition';
+      const inactiveCls = 'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-slate-300 transition hover:bg-navy-800 hover:text-white';
+
+      if (game === 'guess') {
+        guessSection.classList.remove('hidden');
+        bingoSection.classList.add('hidden');
+        tabGuess.className = activeCls;
+        tabBingo.className = inactiveCls;
+      } else {
+        bingoSection.classList.remove('hidden');
+        guessSection.classList.add('hidden');
+        tabBingo.className = activeCls;
+        tabGuess.className = inactiveCls;
+      }
+    }
+
+    // ==================== اللعبة 1: خمن العنصر ====================
+    let secretElement = null;
+    let eliminatedSet = new Set();
+    let askedQuestions = new Set();
+    let isGuessMode = false;
+
+    function initGuessGame() {
+      secretElement = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
+      eliminatedSet.clear();
+      askedQuestions.clear();
+      isGuessMode = false;
+      document.getElementById('guess-mode-banner').classList.add('hidden');
+      document.getElementById('guess-mode-banner').classList.remove('flex');
+      document.getElementById('question-log').innerHTML = '<p class="text-center text-xs text-slate-500">لم تطرح أي سؤال بعد...</p>';
+      renderGuessBoard();
+      renderQuestionButtons();
+      updateGuessStats();
+    }
+
+    function renderGuessBoard() {
+      const board = document.getElementById('guess-board');
+      board.innerHTML = '';
+      ELEMENTS.forEach(el => {
+        const card = document.createElement('div');
+        const color = FAMILY_COLORS[el.family];
+        card.className = `el-card p-2.5 sm:p-3 text-center flex flex-col justify-between min-h-[104px] ${eliminatedSet.has(el.z) ? 'eliminated' : ''} ${isGuessMode ? 'guess-mode' : ''}`;
+        card.style.setProperty('--family-color', color);
+        card.innerHTML = `
+          <div class="flex items-start justify-between text-[11px] font-semibold" style="color:${color}">
+            <span>${el.z}</span>
+            <span class="text-[9px] text-slate-400">${el.mass}</span>
+          </div>
+          <div class="my-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">${el.sym}</div>
+          <div class="text-[11px] font-medium text-slate-200">${el.name}</div>
+        `;
+        card.onclick = () => onGuessCardClick(el);
+        board.appendChild(card);
+      });
+    }
+
+    function renderQuestionButtons() {
+      const container = document.getElementById('question-buttons');
+      container.innerHTML = '';
+      QUESTIONS.forEach(q => {
+        const btn = document.createElement('button');
+        const asked = askedQuestions.has(q.id);
+        btn.disabled = asked;
+        btn.className = `w-full rounded-xl border px-3 py-2 text-right text-xs sm:text-sm font-medium transition ${
+          asked
+            ? 'border-navy-700/50 bg-navy-950/50 text-slate-500 cursor-not-allowed line-through'
+            : 'border-navy-700 bg-navy-950/80 text-slate-200 hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-200'
+        }`;
+        btn.textContent = q.text;
+        btn.onclick = () => askQuestion(q);
+        container.appendChild(btn);
+      });
+    }
+
+    function askQuestion(q) {
+      if (askedQuestions.has(q.id)) return;
+      askedQuestions.add(q.id);
+      const answer = q.check(secretElement);
+      const autoElim = document.getElementById('auto-eliminate').checked;
+
+      if (autoElim) {
+        ELEMENTS.forEach(el => {
+          if (q.check(el) !== answer) eliminatedSet.add(el.z);
+        });
+      }
+
+      const log = document.getElementById('question-log');
+      if (askedQuestions.size === 1) log.innerHTML = '';
+      const entry = document.createElement('div');
+      entry.className = 'flex items-center justify-between gap-2 rounded-lg border border-navy-700 bg-navy-950 px-3 py-2 text-xs';
+      entry.innerHTML = `
+        <span class="text-slate-200">${q.text}</span>
+        <span class="shrink-0 rounded-md px-2 py-0.5 font-bold ${
+          answer ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+        }">${answer ? 'نعم ✓' : 'لا ✕'}</span>
+      `;
+      log.prepend(entry);
+
+      renderGuessBoard();
+      renderQuestionButtons();
+      updateGuessStats();
+    }
+
+    function onGuessCardClick(el) {
+      if (isGuessMode) {
+        const won = el.z === secretElement.z;
+        toggleGuessMode();
+        showResultModal(
+          won,
+          won ? 'أحسنت! تخمين صحيح' : 'للأسف، تخمين خاطئ',
+          won ? `لقد اكتشفت العنصر السري بعد ${askedQuestions.size} أسئلة.` : `العنصر الذي اخترته هو ${el.name} (${el.sym}).`,
+          secretElement,
+          initGuessGame
+        );
+        if (won) launchConfetti();
+        return;
+      }
+
+      if (eliminatedSet.has(el.z)) eliminatedSet.delete(el.z);
+      else eliminatedSet.add(el.z);
+      renderGuessBoard();
+      updateGuessStats();
+    }
+
+    function toggleGuessMode() {
+      isGuessMode = !isGuessMode;
+      const banner = document.getElementById('guess-mode-banner');
+      if (isGuessMode) {
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+      renderGuessBoard();
+    }
+
+    function updateGuessStats() {
+      document.getElementById('guess-q-count').textContent = askedQuestions.size;
+      document.getElementById('guess-remaining').textContent = ELEMENTS.length - eliminatedSet.size;
+    }
+
+    // ==================== اللعبة 2: بينغو الجدول الدوري ====================
+    let bingoMode = 'classic';
+    let bingoGrid = [];
+    let bingoMarked = new Set([12]); // المربع الأوسط مجاني
+    let bingoPool = [];
+    let bingoDrawn = [];
+    let bingoWon = false;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setBingoMode(mode) {
+      bingoMode = mode;
+      const cBtn = document.getElementById('bingo-mode-classic');
+      const lBtn = document.getElementById('bingo-mode-clue');
+      if (mode === 'classic') {
+        cBtn.className = 'rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950 transition';
+        lBtn.className = 'rounded-lg px-3 py-1.5 font-semibold text-slate-300 transition hover:text-white';
+      } else {
+        lBtn.className = 'rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950 transition';
+        cBtn.className = 'rounded-lg px-3 py-1.5 font-semibold text-slate-300 transition hover:text-white';
+      }
+      renderCurrentBingoCall();
+    }
+
+    function initBingoGame() {
+      const shuffled = shuffle(ELEMENTS);
+      bingoGrid = [];
+      let idx = 0;
+      for (let i = 0; i < 25; i++) {
+        if (i === 12) bingoGrid.push(null); // مجاني
+        else bingoGrid.push(shuffled[idx++]);
+      }
+      bingoMarked = new Set([12]);
+      bingoPool = shuffle(ELEMENTS);
+      bingoDrawn = [];
+      bingoWon = false;
+
+      document.getElementById('bingo-history').innerHTML = '<span class="text-xs text-slate-500">لا يوجد سجل بعد.</span>';
+      document.getElementById('bingo-drawn-count').textContent = '0';
+      document.getElementById('bingo-pool-count').textContent = bingoPool.length;
+      document.getElementById('bingo-current-display').innerHTML = '<span class="text-sm text-slate-500">اضغط على "سحب عنصر جديد" للبدء</span>';
+      renderBingoBoard();
+    }
+
+    function renderBingoBoard(winIndices = []) {
+      const board = document.getElementById('bingo-board');
+      board.innerHTML = '';
+      bingoGrid.forEach((el, i) => {
+        const cell = document.createElement('div');
+        const isMarked = bingoMarked.has(i);
+        const isWin = winIndices.includes(i);
+
+        if (i === 12) {
+          cell.className = `bingo-cell marked ${isWin ? 'win-cell' : ''} flex min-h-[78px] sm:min-h-[96px] flex-col items-center justify-center rounded-xl border border-cyan-400 bg-cyan-400/15 p-2 text-center`;
+          cell.innerHTML = `
+            <svg class="h-6 w-6 text-cyan-300 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="2" fill="currentColor" />
+              <ellipse cx="12" cy="12" rx="9" ry="3.8" />
+              <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)" />
+            </svg>
+            <span class="mt-1 text-[11px] font-bold text-cyan-200">مجاني ★</span>
+          `;
+        } else {
+          const color = FAMILY_COLORS[el.family];
+          cell.className = `bingo-cell el-card ${isMarked ? 'marked' : ''} ${isWin ? 'win-cell' : ''} flex min-h-[78px] sm:min-h-[96px] flex-col justify-between rounded-xl p-2 text-center`;
+          cell.style.setProperty('--family-color', color);
+          cell.innerHTML = `
+            <div class="flex items-center justify-between text-[10px] font-bold" style="color:${color}">
+              <span>${el.z}</span>
+              ${isMarked ? '<span class="text-cyan-300">✓</span>' : ''}
+            </div>
+            <div class="text-lg font-bold text-white sm:text-2xl">${el.sym}</div>
+            <div class="text-[10px] text-slate-200 sm:text-[11px]">${el.name}</div>
+          `;
+          cell.onclick = () => toggleBingoCell(i);
+        }
+        board.appendChild(cell);
+      });
+    }
+
+    function drawBingoElement() {
+      if (bingoWon || bingoPool.length === 0) return;
+      const next = bingoPool.pop();
+      bingoDrawn.unshift(next);
+      document.getElementById('bingo-drawn-count').textContent = bingoDrawn.length;
+      document.getElementById('bingo-pool-count').textContent = bingoPool.length;
+      renderCurrentBingoCall();
+
+      const hist = document.getElementById('bingo-history');
+      if (bingoDrawn.length === 1) hist.innerHTML = '';
+      const badge = document.createElement('span');
+      badge.className = 'rounded-lg border px-2 py-1 text-xs font-bold text-white';
+      badge.style.borderColor = FAMILY_COLORS[next.family];
+      badge.style.backgroundColor = 'rgba(17,26,43,0.9)';
+      badge.textContent = bingoMode === 'classic' ? `${next.sym} (${next.z})` : `? #${bingoDrawn.length}`;
+      hist.prepend(badge);
+    }
+
+    function renderCurrentBingoCall() {
+      const box = document.getElementById('bingo-current-display');
+      if (bingoDrawn.length === 0) return;
+      const cur = bingoDrawn[0];
+      const color = FAMILY_COLORS[cur.family];
+
+      if (bingoMode === 'classic') {
+        box.innerHTML = `
+          <div class="text-xs font-bold" style="color:${color}">${cur.familyAr} — العدد الذري ${cur.z}</div>
+          <div class="my-1 text-5xl font-bold text-white">${cur.sym}</div>
+          <div class="text-base font-semibold text-cyan-300">${cur.name}</div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="mb-1 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">تلميح العنصر</div>
+          <p class="mt-2 text-sm font-medium leading-relaxed text-white">${cur.clue}</p>
+        `;
+      }
+    }
+
+    function toggleBingoCell(idx) {
+      if (bingoWon) return;
+      if (bingoMarked.has(idx)) bingoMarked.delete(idx);
+      else bingoMarked.add(idx);
+      const winLine = checkBingoWin();
+      renderBingoBoard(winLine || []);
+      if (winLine) {
+        bingoWon = true;
+        launchConfetti();
+        showResultModal(
+          true,
+          'بينغو! لقد فزت!',
+          `أكملت 5 مربعات متتالية بعد سحب ${bingoDrawn.length} عنصراً.`,
+          null,
+          initBingoGame
+        );
+      }
+    }
+
+    function checkBingoWin() {
+      const lines = [
+        [0,1,2,3,4],[5,6,7,8,9],[10,11,12,13,14],[15,16,17,18,19],[20,21,22,23,24], // صفوف
+        [0,5,10,15,20],[1,6,11,16,21],[2,7,12,17,22],[3,8,13,18,23],[4,9,14,19,24], // أعمدة
+        [0,6,12,18,24],[4,8,12,16,20], // أقطار
+      ];
+      return lines.find(line => line.every(i => bingoMarked.has(i))) || null;
+    }
+
+    // ==================== نافذة النتيجة والتأثيرات ====================
+    function showResultModal(won, title, subtitle, element, onReplay) {
+      const modal = document.getElementById('result-modal');
+      const badge = document.getElementById('modal-badge');
+      badge.className = `mx-auto mb-3 inline-flex h-16 w-16 items-center justify-center rounded-2xl text-3xl ${
+        won ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
+      }`;
+      badge.textContent = won ? '🏆' : '✕';
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-subtitle').textContent = subtitle;
+
+      const details = document.getElementById('modal-details');
+      if (element) {
+        details.classList.remove('hidden');
+        details.innerHTML = `
+          <div class="text-xs text-slate-400">العنصر السري كان:</div>
+          <div class="my-1 text-4xl font-bold text-white">${element.sym}</div>
+          <div class="text-base font-bold text-cyan-300">${element.name} (العدد الذري: ${element.z})</div>
+          <div class="mt-1 text-xs text-slate-400">${element.familyAr} • ${element.clue}</div>
+        `;
+      } else {
+        details.classList.add('hidden');
+      }
+
+      document.getElementById('modal-action').onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        onReplay();
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function launchConfetti() {
+      const colors = ['#22d3ee', '#34d399', '#fbbf24', '#a78bfa', '#f472b6'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4200);
+      }
+    }
+
+    // التشغيل الأولي
+    window.addEventListener('DOMContentLoaded', () => {
+      initGuessGame();
+      initBingoGame();
+    });
+  </script>
+</body>
+</html>
+```
