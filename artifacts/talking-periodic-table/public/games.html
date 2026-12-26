@@ -191,15 +191,27 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <!-- وضع اللاعبين -->
           <div class="flex items-center gap-1 rounded-xl border border-navy-700 bg-navy-950 p-1 text-xs">
             <button id="mode-solo" onclick="setGuessMode('solo')" class="rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950">فردي</button>
             <button id="mode-local" onclick="setGuessMode('local')" class="rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white">نفس التلفون</button>
             <button id="mode-duel" onclick="setGuessMode('duel')" class="rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white">تلفونين</button>
           </div>
 
+          <!-- مستوى الصعوبة -->
+          <div class="flex items-center gap-1 rounded-xl border border-navy-700 bg-navy-950 p-1 text-xs">
+            <button id="diff-easy" onclick="setDifficulty('easy')" class="rounded-lg px-2.5 py-1.5 font-semibold text-slate-300 hover:text-white">سهل</button>
+            <button id="diff-medium" onclick="setDifficulty('medium')" class="rounded-lg bg-amber-400 px-2.5 py-1.5 font-bold text-navy-950">متوسط</button>
+            <button id="diff-olympiad" onclick="setDifficulty('olympiad')" class="rounded-lg px-2.5 py-1.5 font-semibold text-rose-300 hover:text-white">أولمبياد</button>
+          </div>
+
           <div class="rounded-xl border border-navy-700 bg-navy-950 px-3 py-2 text-center">
             <div class="text-[11px] text-slate-400">الأسئلة</div>
-            <div id="guess-q-count" class="text-base font-bold text-cyan-400">0</div>
+            <div id="guess-q-count" class="text-base font-bold text-cyan-400">0/∞</div>
+          </div>
+          <div class="rounded-xl border border-navy-700 bg-navy-950 px-3 py-2 text-center">
+            <div class="text-[11px] text-slate-400">النقاط</div>
+            <div id="guess-score" class="text-base font-bold text-amber-300">100</div>
           </div>
           <div class="rounded-xl border border-navy-700 bg-navy-950 px-3 py-2 text-center">
             <div class="text-[11px] text-slate-400">المتبقي</div>
@@ -216,7 +228,7 @@
         </div>
       </div>
 
-      <!-- لوحة أوضاع اللاعبين (نفس التلفون / تلفونين) -->
+      <!-- لوحة أوضاع اللاعبين -->
       <div id="multiplayer-panel" class="hidden space-y-3 rounded-2xl border border-cyan-400/30 bg-navy-900/90 p-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
@@ -285,9 +297,10 @@
           <p class="mt-1 text-sm text-slate-400">اسحب عنصراً جديداً وحدده على لوحتك. أكمل 5 مربعات متتالية للفوز!</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-          <div class="flex items-center gap-2 rounded-xl border border-navy-700 bg-navy-950 p-1 text-xs">
-            <button id="bingo-mode-classic" onclick="setBingoMode('classic')" class="rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950">كلاسيكي (رمز)</button>
-            <button id="bingo-mode-clue" onclick="setBingoMode('clue')" class="rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white">تحدي (تلميح فقط)</button>
+          <div class="flex items-center gap-1 rounded-xl border border-navy-700 bg-navy-950 p-1 text-xs">
+            <button id="bingo-mode-classic" onclick="setBingoMode('classic')" class="rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950">كلاسيكي</button>
+            <button id="bingo-mode-clue" onclick="setBingoMode('clue')" class="rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white">تلميح</button>
+            <button id="bingo-mode-blind" onclick="setBingoMode('blind')" class="rounded-lg px-3 py-1.5 font-semibold text-rose-300 hover:text-white">أولمبياد (بدون اسم)</button>
           </div>
           <button onclick="initBingoGame()" class="rounded-xl border border-navy-700 bg-navy-800 px-4 py-2 text-sm font-semibold text-slate-200 hover:text-white">لوحة جديدة</button>
         </div>
@@ -351,30 +364,30 @@
 
   <script>
     const ELEMENTS = [
-      { z: 1, sym: 'H', name: 'هيدروجين', mass: '1.008', family: 'nonmetal', familyAr: 'لافلز', period: 1, state: 'gas', isMetal: false, clue: 'أخف عنصر في الكون ويشكل وقود النجوم' },
-      { z: 2, sym: 'He', name: 'هيليوم', mass: '4.003', family: 'noble', familyAr: 'غاز نبيل', period: 1, state: 'gas', isMetal: false, clue: 'غاز نبيل خفيف يُستخدم في نفخ البالونات' },
-      { z: 3, sym: 'Li', name: 'ليثيوم', mass: '6.941', family: 'alkali', familyAr: 'فلز قلوي', period: 2, state: 'solid', isMetal: true, clue: 'أخف فلز ويُستخدم في بطاريات الهواتف' },
-      { z: 6, sym: 'C', name: 'كربون', mass: '12.01', family: 'nonmetal', familyAr: 'لافلز', period: 2, state: 'solid', isMetal: false, clue: 'أساس الحياة العضوية ويشكل الألماس والغرافيت' },
-      { z: 7, sym: 'N', name: 'نيتروجين', mass: '14.01', family: 'nonmetal', familyAr: 'لافلز', period: 2, state: 'gas', isMetal: false, clue: 'يشكل حوالي 78% من الهواء الذي نتنفسه' },
-      { z: 8, sym: 'O', name: 'أكسجين', mass: '16.00', family: 'nonmetal', familyAr: 'لافلز', period: 2, state: 'gas', isMetal: false, clue: 'غاز ضروري للتنفس وعملية الاحتراق' },
-      { z: 9, sym: 'F', name: 'فلور', mass: '19.00', family: 'halogen', familyAr: 'هالوجين', period: 2, state: 'gas', isMetal: false, clue: 'أكثر العناصر كهرسلبية ويُضاف لمعجون الأسنان' },
-      { z: 10, sym: 'Ne', name: 'نيون', mass: '20.18', family: 'noble', familyAr: 'غاز نبيل', period: 2, state: 'gas', isMetal: false, clue: 'غاز نبيل يتوهج باللون الأحمر البرتقالي في اللافتات' },
-      { z: 11, sym: 'Na', name: 'صوديوم', mass: '22.99', family: 'alkali', familyAr: 'فلز قلوي', period: 3, state: 'solid', isMetal: true, clue: 'فلز قلوي نشط يتحد مع الكلور لتكوين ملح الطعام' },
-      { z: 12, sym: 'Mg', name: 'مغنيسيوم', mass: '24.31', family: 'alkaline', familyAr: 'فلز قلوي ترابي', period: 3, state: 'solid', isMetal: true, clue: 'فلز خفيف يحترق بلهب أبيض ساطع ويوجد في الكلوروفيل' },
-      { z: 13, sym: 'Al', name: 'ألمنيوم', mass: '26.98', family: 'post-transition', familyAr: 'فلز بعد انتقالي', period: 3, state: 'solid', isMetal: true, clue: 'أكثر الفلزات وفرة في قشرة الأرض ويُستخدم في الطائرات' },
-      { z: 14, sym: 'Si', name: 'سيليكون', mass: '28.09', family: 'metalloid', familyAr: 'شبه فلز', period: 3, state: 'solid', isMetal: false, clue: 'شبه فلز أساسي في صناعة الرقائق الإلكترونية والزجاج' },
-      { z: 15, sym: 'P', name: 'فسفور', mass: '30.97', family: 'nonmetal', familyAr: 'لافلز', period: 3, state: 'solid', isMetal: false, clue: 'لافلز يوجد في أعواد الثقاب والحمض النووي' },
-      { z: 16, sym: 'S', name: 'كبريت', mass: '32.07', family: 'nonmetal', familyAr: 'لافلز', period: 3, state: 'solid', isMetal: false, clue: 'عنصر أصفر اللون يوجد بكثرة قرب البراكين' },
-      { z: 17, sym: 'Cl', name: 'كلور', mass: '35.45', family: 'halogen', familyAr: 'هالوجين', period: 3, state: 'gas', isMetal: false, clue: 'هالوجين أخضر مصفر يُستخدم لتعقيم مياه المسابح' },
-      { z: 18, sym: 'Ar', name: 'أرغون', mass: '39.95', family: 'noble', familyAr: 'غاز نبيل', period: 3, state: 'gas', isMetal: false, clue: 'ثالث أكثر غاز وفرة في الغلاف الجوي' },
-      { z: 19, sym: 'K', name: 'بوتاسيوم', mass: '39.10', family: 'alkali', familyAr: 'فلز قلوي', period: 4, state: 'solid', isMetal: true, clue: 'فلز قلوي مهم للعضلات ويوجد بكثرة في الموز' },
-      { z: 20, sym: 'Ca', name: 'كالسيوم', mass: '40.08', family: 'alkaline', familyAr: 'فلز قلوي ترابي', period: 4, state: 'solid', isMetal: true, clue: 'العنصر الأساسي في بناء العظام والأسنان' },
-      { z: 26, sym: 'Fe', name: 'حديد', mass: '55.85', family: 'transition', familyAr: 'فلز انتقالي', period: 4, state: 'solid', isMetal: true, clue: 'فلز انتقالي يدخل في صناعة الصلب والهيموغلوبين بالدم' },
-      { z: 29, sym: 'Cu', name: 'نحاس', mass: '63.55', family: 'transition', familyAr: 'فلز انتقالي', period: 4, state: 'solid', isMetal: true, clue: 'فلز أحمر برتقالي ممتاز لتوصيل الكهرباء' },
-      { z: 30, sym: 'Zn', name: 'خارصين', mass: '65.38', family: 'transition', familyAr: 'فلز انتقالي', period: 4, state: 'solid', isMetal: true, clue: 'فلز يُستخدم في طلاء الحديد لحمايته من الصدأ' },
-      { z: 47, sym: 'Ag', name: 'فضة', mass: '107.87', family: 'transition', familyAr: 'فلز انتقالي', period: 5, state: 'solid', isMetal: true, clue: 'أفضل الفلزات توصيلاً للكهرباء والحرارة ويُستخدم في الحلي' },
-      { z: 53, sym: 'I', name: 'يود', mass: '126.90', family: 'halogen', familyAr: 'هالوجين', period: 5, state: 'solid', isMetal: false, clue: 'هالوجين صلب يتسامى لبخار بنفسجي ومهم للغدة الدرقية' },
-      { z: 80, sym: 'Hg', name: 'زئبق', mass: '200.59', family: 'transition', familyAr: 'فلز انتقالي', period: 6, state: 'liquid', isMetal: true, clue: 'الفلز الوحيد السائل في درجة حرارة الغرفة' },
+      { z: 1, sym: 'H', name: 'هيدروجين', mass: 1.008, family: 'nonmetal', familyAr: 'لافلز', period: 1, block: 's', multiOx: true, state: 'gas', isMetal: false, clue: 'أخف عنصر في الكون ويشكل وقود النجوم' },
+      { z: 2, sym: 'He', name: 'هيليوم', mass: 4.003, family: 'noble', familyAr: 'غاز نبيل', period: 1, block: 's', multiOx: false, state: 'gas', isMetal: false, clue: 'غاز نبيل خفيف يُستخدم في نفخ البالونات' },
+      { z: 3, sym: 'Li', name: 'ليثيوم', mass: 6.941, family: 'alkali', familyAr: 'فلز قلوي', period: 2, block: 's', multiOx: false, state: 'solid', isMetal: true, clue: 'أخف فلز ويُستخدم في بطاريات الهواتف' },
+      { z: 6, sym: 'C', name: 'كربون', mass: 12.01, family: 'nonmetal', familyAr: 'لافلز', period: 2, block: 'p', multiOx: true, state: 'solid', isMetal: false, clue: 'أساس الحياة العضوية ويشكل الألماس والغرافيت' },
+      { z: 7, sym: 'N', name: 'نيتروجين', mass: 14.01, family: 'nonmetal', familyAr: 'لافلز', period: 2, block: 'p', multiOx: true, state: 'gas', isMetal: false, clue: 'يشكل حوالي 78% من الهواء الذي نتنفسه' },
+      { z: 8, sym: 'O', name: 'أكسجين', mass: 16.00, family: 'nonmetal', familyAr: 'لافلز', period: 2, block: 'p', multiOx: true, state: 'gas', isMetal: false, clue: 'غاز ضروري للتنفس وعملية الاحتراق' },
+      { z: 9, sym: 'F', name: 'فلور', mass: 19.00, family: 'halogen', familyAr: 'هالوجين', period: 2, block: 'p', multiOx: false, state: 'gas', isMetal: false, clue: 'أكثر العناصر كهرسلبية ويُضاف لمعجون الأسنان' },
+      { z: 10, sym: 'Ne', name: 'نيون', mass: 20.18, family: 'noble', familyAr: 'غاز نبيل', period: 2, block: 'p', multiOx: false, state: 'gas', isMetal: false, clue: 'غاز نبيل يتوهج باللون الأحمر البرتقالي في اللافتات' },
+      { z: 11, sym: 'Na', name: 'صوديوم', mass: 22.99, family: 'alkali', familyAr: 'فلز قلوي', period: 3, block: 's', multiOx: false, state: 'solid', isMetal: true, clue: 'فلز قلوي نشط يتحد مع الكلور لتكوين ملح الطعام' },
+      { z: 12, sym: 'Mg', name: 'مغنيسيوم', mass: 24.31, family: 'alkaline', familyAr: 'فلز قلوي ترابي', period: 3, block: 's', multiOx: false, state: 'solid', isMetal: true, clue: 'فلز خفيف يحترق بلهب أبيض ساطع ويوجد في الكلوروفيل' },
+      { z: 13, sym: 'Al', name: 'ألمنيوم', mass: 26.98, family: 'post-transition', familyAr: 'فلز بعد انتقالي', period: 3, block: 'p', multiOx: false, state: 'solid', isMetal: true, clue: 'أكثر الفلزات وفرة في قشرة الأرض ويُستخدم في الطائرات' },
+      { z: 14, sym: 'Si', name: 'سيليكون', mass: 28.09, family: 'metalloid', familyAr: 'شبه فلز', period: 3, block: 'p', multiOx: true, state: 'solid', isMetal: false, clue: 'شبه فلز أساسي في صناعة الرقائق الإلكترونية والزجاج' },
+      { z: 15, sym: 'P', name: 'فسفور', mass: 30.97, family: 'nonmetal', familyAr: 'لافلز', period: 3, block: 'p', multiOx: true, state: 'solid', isMetal: false, clue: 'لافلز يوجد في أعواد الثقاب والحمض النووي' },
+      { z: 16, sym: 'S', name: 'كبريت', mass: 32.07, family: 'nonmetal', familyAr: 'لافلز', period: 3, block: 'p', multiOx: true, state: 'solid', isMetal: false, clue: 'عنصر أصفر اللون يوجد بكثرة قرب البراكين' },
+      { z: 17, sym: 'Cl', name: 'كلور', mass: 35.45, family: 'halogen', familyAr: 'هالوجين', period: 3, block: 'p', multiOx: true, state: 'gas', isMetal: false, clue: 'هالوجين أخضر مصفر يُستخدم لتعقيم مياه المسابح' },
+      { z: 18, sym: 'Ar', name: 'أرغون', mass: 39.95, family: 'noble', familyAr: 'غاز نبيل', period: 3, block: 'p', multiOx: false, state: 'gas', isMetal: false, clue: 'ثالث أكثر غاز وفرة في الغلاف الجوي' },
+      { z: 19, sym: 'K', name: 'بوتاسيوم', mass: 39.10, family: 'alkali', familyAr: 'فلز قلوي', period: 4, block: 's', multiOx: false, state: 'solid', isMetal: true, clue: 'فلز قلوي مهم للعضلات ويوجد بكثرة في الموز' },
+      { z: 20, sym: 'Ca', name: 'كالسيوم', mass: 40.08, family: 'alkaline', familyAr: 'فلز قلوي ترابي', period: 4, block: 's', multiOx: false, state: 'solid', isMetal: true, clue: 'العنصر الأساسي في بناء العظام والأسنان' },
+      { z: 26, sym: 'Fe', name: 'حديد', mass: 55.85, family: 'transition', familyAr: 'فلز انتقالي', period: 4, block: 'd', multiOx: true, state: 'solid', isMetal: true, clue: 'فلز انتقالي يدخل في صناعة الصلب والهيموغلوبين بالدم' },
+      { z: 29, sym: 'Cu', name: 'نحاس', mass: 63.55, family: 'transition', familyAr: 'فلز انتقالي', period: 4, block: 'd', multiOx: true, state: 'solid', isMetal: true, clue: 'فلز أحمر برتقالي ممتاز لتوصيل الكهرباء' },
+      { z: 30, sym: 'Zn', name: 'خارصين', mass: 65.38, family: 'transition', familyAr: 'فلز انتقالي', period: 4, block: 'd', multiOx: false, state: 'solid', isMetal: true, clue: 'فلز يُستخدم في طلاء الحديد لحمايته من الصدأ' },
+      { z: 47, sym: 'Ag', name: 'فضة', mass: 107.87, family: 'transition', familyAr: 'فلز انتقالي', period: 5, block: 'd', multiOx: false, state: 'solid', isMetal: true, clue: 'أفضل الفلزات توصيلاً للكهرباء والحرارة ويُستخدم في الحلي' },
+      { z: 53, sym: 'I', name: 'يود', mass: 126.90, family: 'halogen', familyAr: 'هالوجين', period: 5, block: 'p', multiOx: true, state: 'solid', isMetal: false, clue: 'هالوجين صلب يتسامى لبخار بنفسجي ومهم للغدة الدرقية' },
+      { z: 80, sym: 'Hg', name: 'زئبق', mass: 200.59, family: 'transition', familyAr: 'فلز انتقالي', period: 6, block: 'd', multiOx: true, state: 'liquid', isMetal: true, clue: 'الفلز الوحيد السائل في درجة حرارة الغرفة' },
     ];
 
     const FAMILY_COLORS = {
@@ -383,16 +396,28 @@
     };
 
     const QUESTIONS = [
-      { id: 'isMetal', text: 'هل هو فلز؟', check: el => el.isMetal },
-      { id: 'isNonmetalGroup', text: 'هل هو لافلز / هالوجين / غاز نبيل؟', check: el => ['nonmetal', 'halogen', 'noble'].includes(el.family) },
-      { id: 'isGas', text: 'هل هو غاز في الظروف العادية؟', check: el => el.state === 'gas' },
-      { id: 'isLiquid', text: 'هل هو سائل في الظروف العادية؟', check: el => el.state === 'liquid' },
-      { id: 'zGt20', text: 'هل عدده الذري أكبر من 20؟', check: el => el.z > 20 },
-      { id: 'zGt40', text: 'هل عدده الذري أكبر من 40؟', check: el => el.z > 40 },
-      { id: 'period1to3', text: 'هل يقع في الدورة 1 إلى 3؟', check: el => el.period <= 3 },
-      { id: 'isTransition', text: 'هل هو من الفلزات الانتقالية؟', check: el => el.family === 'transition' },
-      { id: 'isAlkaliGroup', text: 'هل هو فلز قلوي أو قلوي ترابي؟', check: el => ['alkali', 'alkaline'].includes(el.family) },
+      { id: 'isMetal', text: 'هل هو فلز؟', minDiff: 'easy', check: el => el.isMetal },
+      { id: 'isGas', text: 'هل هو غاز في الظروف العادية؟', minDiff: 'easy', check: el => el.state === 'gas' },
+      { id: 'zGt20', text: 'هل عدده الذري أكبر من 20؟', minDiff: 'easy', check: el => el.z > 20 },
+      { id: 'isTransition', text: 'هل هو من الفلزات الانتقالية؟', minDiff: 'easy', check: el => el.family === 'transition' },
+      { id: 'massGt50', text: 'هل كتلته الذرية أكبر من 50؟', minDiff: 'medium', check: el => el.mass > 50 },
+      { id: 'blockD', text: 'هل يقع ضمن الفئة d؟', minDiff: 'medium', check: el => el.block === 'd' },
+      { id: 'periodGt3', text: 'هل يقع في الدورة 4 أو أعلى؟', minDiff: 'medium', check: el => el.period >= 4 },
+      { id: 'multiOx', text: 'هل له أكثر من حالة تأكسد شائعة؟', minDiff: 'olympiad', check: el => el.multiOx },
+      { id: 'zPrime', text: 'هل عدده الذري عدد أولي؟', minDiff: 'olympiad', check: el => isPrime(el.z) },
     ];
+
+    const DIFF_CONFIG = {
+      easy: { maxQ: Infinity, penalty: 5, hideNames: false, hideMass: false, label: 'سهل' },
+      medium: { maxQ: 6, penalty: 15, hideNames: false, hideMass: true, label: 'متوسط' },
+      olympiad: { maxQ: 4, penalty: 30, hideNames: true, hideMass: true, label: 'أولمبياد' },
+    };
+
+    function isPrime(n) {
+      if (n < 2) return false;
+      for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+      return true;
+    }
 
     function switchGame(game) {
       const guessSection = document.getElementById('game-guess');
@@ -413,6 +438,7 @@
 
     // ==================== اللعبة 1: خمن العنصر ====================
     let playerMode = 'solo';
+    let difficulty = 'medium';
     let secretElement = null;
     let mySecretElement = null;
     let secretVisible = false;
@@ -421,6 +447,26 @@
     let eliminatedSet = new Set();
     let askedQuestions = new Set();
     let duelPeerSecret = null;
+    let score = 100;
+
+    function setDifficulty(diff) {
+      difficulty = diff;
+      ['easy', 'medium', 'olympiad'].forEach(d => {
+        const btn = document.getElementById(`diff-${d}`);
+        if (d === diff) {
+          btn.className = d === 'olympiad'
+            ? 'rounded-lg bg-rose-500 px-2.5 py-1.5 font-bold text-white'
+            : d === 'medium'
+              ? 'rounded-lg bg-amber-400 px-2.5 py-1.5 font-bold text-navy-950'
+              : 'rounded-lg bg-emerald-400 px-2.5 py-1.5 font-bold text-navy-950';
+        } else {
+          btn.className = d === 'olympiad'
+            ? 'rounded-lg px-2.5 py-1.5 font-semibold text-rose-300 hover:text-white'
+            : 'rounded-lg px-2.5 py-1.5 font-semibold text-slate-300 hover:text-white';
+        }
+      });
+      initGuessGame();
+    }
 
     function setGuessMode(mode) {
       playerMode = mode;
@@ -437,18 +483,13 @@
       const subtitle = document.getElementById('guess-subtitle');
 
       if (mode === 'solo') {
-        panel.classList.add('hidden');
-        duelCtrl.classList.add('hidden');
-        linkRow.classList.add('hidden');
+        panel.classList.add('hidden'); duelCtrl.classList.add('hidden'); linkRow.classList.add('hidden');
         subtitle.textContent = 'اختار الكمبيوتر عنصراً سرياً. اطرح أسئلة (نعم / لا) واستبعد البطاقات لتكتشفه.';
       } else if (mode === 'local') {
-        panel.classList.remove('hidden');
-        duelCtrl.classList.add('hidden');
-        linkRow.classList.add('hidden');
+        panel.classList.remove('hidden'); duelCtrl.classList.add('hidden'); linkRow.classList.add('hidden');
         subtitle.textContent = 'شخصان على نفس التلفون: اختر عنصرك السري وأخفه، ثم سلّم الجهاز لصديقك ليسأل ويستبعد.';
       } else {
-        panel.classList.remove('hidden');
-        duelCtrl.classList.remove('hidden');
+        panel.classList.remove('hidden'); duelCtrl.classList.remove('hidden');
         subtitle.textContent = 'تلفونان مختلفان: اختر عنصرك السري وانسخ رابط التحدي لصديقك، وكل واحد يجاوب الآخر.';
       }
       initGuessGame();
@@ -470,8 +511,7 @@
       const linkRow = document.getElementById('duel-link-row');
       const input = document.getElementById('duel-link-input');
       const statusEl = document.getElementById('duel-status');
-      linkRow.classList.remove('hidden');
-      linkRow.classList.add('flex');
+      linkRow.classList.remove('hidden'); linkRow.classList.add('flex');
       input.value = url;
       input.focus();
       input.select();
@@ -495,12 +535,7 @@
           input.select();
           const ok = document.execCommand('copy');
           document.body.removeChild(input);
-          showDuelLink(
-            url,
-            ok
-              ? 'تم نسخ رابط التحدي! أرسله لصديقك.'
-              : 'النسخ التلقائي مقيد هنا؛ الرابط جاهز في الحقل للنسخ اليدوي.'
-          );
+          showDuelLink(url, ok ? 'تم نسخ رابط التحدي! أرسله لصديقك.' : 'النسخ التلقائي مقيد هنا؛ الرابط جاهز في الحقل للنسخ اليدوي.');
         } catch {
           showDuelLink(url, 'النسخ التلقائي مقيد هنا؛ الرابط جاهز في الحقل للنسخ اليدوي.');
         }
@@ -513,13 +548,11 @@
       } else {
         fallbackCopy();
       }
-
       updateSecretBadge();
     }
 
     function startPickSecret() {
-      isPickingSecret = true;
-      isGuessMode = false;
+      isPickingSecret = true; isGuessMode = false;
       const banner = document.getElementById('guess-mode-banner');
       document.getElementById('guess-banner-text').textContent = 'اختر البطاقة التي ستكون عنصرك السري (سيتم إخفاؤها تلقائياً).';
       banner.classList.remove('hidden'); banner.classList.add('flex');
@@ -533,38 +566,27 @@
 
     function updateSecretBadge() {
       const badge = document.getElementById('secret-badge');
-      if (!mySecretElement) {
-        badge.textContent = 'لم يُختر بعد';
-        return;
-      }
+      if (!mySecretElement) { badge.textContent = 'لم يُختر بعد'; return; }
       badge.textContent = secretVisible ? `${mySecretElement.sym} — ${mySecretElement.name}` : 'مخفي 🔒';
     }
 
     function cancelSpecialMode() {
-      isGuessMode = false;
-      isPickingSecret = false;
+      isGuessMode = false; isPickingSecret = false;
       const banner = document.getElementById('guess-mode-banner');
       banner.classList.add('hidden'); banner.classList.remove('flex');
       renderGuessBoard();
     }
 
     function initGuessGame() {
-      eliminatedSet.clear();
-      askedQuestions.clear();
-      isGuessMode = false;
-      isPickingSecret = false;
-      secretVisible = false;
+      eliminatedSet.clear(); askedQuestions.clear();
+      isGuessMode = false; isPickingSecret = false; secretVisible = false;
+      score = difficulty === 'olympiad' ? 150 : difficulty === 'medium' ? 120 : 100;
       cancelSpecialMode();
 
-      if (playerMode === 'solo') {
-        secretElement = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
-      } else if (playerMode === 'duel' && duelPeerSecret) {
-        secretElement = duelPeerSecret;
-        if (!mySecretElement) mySecretElement = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
-      } else {
-        secretElement = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
-        if (!mySecretElement) mySecretElement = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
-      }
+      secretElement = (playerMode === 'duel' && duelPeerSecret)
+        ? duelPeerSecret
+        : ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
+      if (!mySecretElement) mySecretElement = ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
 
       updateSecretBadge();
       document.getElementById('question-log').innerHTML = '<p class="text-center text-xs text-slate-500">لم تطرح أي سؤال بعد...</p>';
@@ -574,6 +596,7 @@
     }
 
     function renderGuessBoard() {
+      const cfg = DIFF_CONFIG[difficulty];
       const board = document.getElementById('guess-board');
       board.innerHTML = '';
       ELEMENTS.forEach(el => {
@@ -585,10 +608,10 @@
         card.innerHTML = `
           <div class="flex items-start justify-between text-[11px] font-semibold" style="color:${color}">
             <span>${el.z}</span>
-            <span class="text-[9px] text-slate-400">${el.mass}</span>
+            <span class="text-[9px] text-slate-400">${cfg.hideMass ? '—' : el.mass}</span>
           </div>
           <div class="my-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">${el.sym}</div>
-          <div class="text-[11px] font-medium text-slate-200">${el.name}</div>
+          <div class="text-[11px] font-medium text-slate-200">${cfg.hideNames ? 'مخفي' : el.name}</div>
         `;
         card.onclick = () => onGuessCardClick(el);
         board.appendChild(card);
@@ -596,14 +619,16 @@
     }
 
     function renderQuestionButtons() {
+      const cfg = DIFF_CONFIG[difficulty];
       const container = document.getElementById('question-buttons');
       container.innerHTML = '';
       QUESTIONS.forEach(q => {
         const btn = document.createElement('button');
         const asked = askedQuestions.has(q.id);
-        btn.disabled = asked;
+        const limitReached = askedQuestions.size >= cfg.maxQ;
+        btn.disabled = asked || limitReached;
         btn.className = `w-full rounded-xl border px-3 py-2 text-right text-xs sm:text-sm font-medium transition ${
-          asked
+          (asked || limitReached)
             ? 'border-navy-700/50 bg-navy-950/50 text-slate-500 cursor-not-allowed line-through'
             : 'border-navy-700 bg-navy-950/80 text-slate-200 hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-200'
         }`;
@@ -614,8 +639,10 @@
     }
 
     function askQuestion(q) {
-      if (askedQuestions.has(q.id)) return;
+      const cfg = DIFF_CONFIG[difficulty];
+      if (askedQuestions.has(q.id) || askedQuestions.size >= cfg.maxQ) return;
       askedQuestions.add(q.id);
+      score = Math.max(0, score - cfg.penalty);
 
       const target = (playerMode === 'duel' && duelPeerSecret) ? duelPeerSecret : secretElement;
       const answer = q.check(target);
@@ -646,11 +673,8 @@
 
     function onGuessCardClick(el) {
       if (isPickingSecret) {
-        mySecretElement = el;
-        secretVisible = false;
-        isPickingSecret = false;
-        cancelSpecialMode();
-        updateSecretBadge();
+        mySecretElement = el; secretVisible = false; isPickingSecret = false;
+        cancelSpecialMode(); updateSecretBadge();
         return;
       }
 
@@ -660,8 +684,8 @@
         cancelSpecialMode();
         showResultModal(
           won,
-          won ? 'أحسنت! تخمين صحيح' : 'للأسف، تخمين خاطئ',
-          won ? `لقد اكتشفت العنصر السري بعد ${askedQuestions.size} أسئلة.` : `العنصر الذي اخترته هو ${el.name} (${el.sym}).`,
+          won ? `أحسنت! (${score} نقطة)` : 'للأسف، تخمين خاطئ',
+          won ? `اكتشفت العنصر في مستوى ${DIFF_CONFIG[difficulty].label} بعد ${askedQuestions.size} أسئلة.` : `العنصر الذي اخترته هو ${el.name} (${el.sym}).`,
           target,
           initGuessGame
         );
@@ -669,8 +693,7 @@
         return;
       }
 
-      if (eliminatedSet.has(el.z)) eliminatedSet.delete(el.z);
-      else eliminatedSet.add(el.z);
+      if (eliminatedSet.has(el.z)) eliminatedSet.delete(el.z); else eliminatedSet.add(el.z);
       renderGuessBoard();
       updateGuessStats();
     }
@@ -689,7 +712,9 @@
     }
 
     function updateGuessStats() {
-      document.getElementById('guess-q-count').textContent = askedQuestions.size;
+      const maxQ = DIFF_CONFIG[difficulty].maxQ;
+      document.getElementById('guess-q-count').textContent = `${askedQuestions.size}/${Number.isFinite(maxQ) ? maxQ : '∞'}`;
+      document.getElementById('guess-score').textContent = score;
       document.getElementById('guess-remaining').textContent = ELEMENTS.length - eliminatedSet.size;
     }
 
@@ -707,9 +732,14 @@
 
     function setBingoMode(mode) {
       bingoMode = mode;
-      document.getElementById('bingo-mode-classic').className = mode === 'classic' ? 'rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950' : 'rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white';
-      document.getElementById('bingo-mode-clue').className = mode === 'clue' ? 'rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950' : 'rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white';
+      ['classic', 'clue', 'blind'].forEach(m => {
+        const btn = document.getElementById(`bingo-mode-${m}`);
+        btn.className = m === mode
+          ? 'rounded-lg bg-cyan-400 px-3 py-1.5 font-bold text-navy-950'
+          : (m === 'blind' ? 'rounded-lg px-3 py-1.5 font-semibold text-rose-300 hover:text-white' : 'rounded-lg px-3 py-1.5 font-semibold text-slate-300 hover:text-white');
+      });
       renderCurrentBingoCall();
+      renderBingoBoard(bingoWon ? (checkBingoWin() || []) : []);
     }
 
     function initBingoGame() {
@@ -742,10 +772,11 @@
           const color = FAMILY_COLORS[el.family];
           cell.className = `bingo-cell el-card ${isMarked ? 'marked' : ''} ${isWin ? 'win-cell' : ''} flex min-h-[78px] sm:min-h-[96px] flex-col justify-between rounded-xl p-2 text-center`;
           cell.style.setProperty('--family-color', color);
+          const labelName = bingoMode === 'blind' ? `Z=${el.z}` : el.name;
           cell.innerHTML = `
             <div class="flex items-center justify-between text-[10px] font-bold" style="color:${color}"><span>${el.z}</span>${isMarked ? '<span class="text-cyan-300">✓</span>' : ''}</div>
             <div class="text-lg font-bold text-white sm:text-2xl">${el.sym}</div>
-            <div class="text-[10px] text-slate-200 sm:text-[11px]">${el.name}</div>
+            <div class="text-[10px] text-slate-200 sm:text-[11px]">${labelName}</div>
           `;
           cell.onclick = () => toggleBingoCell(i);
         }
@@ -776,9 +807,13 @@
       if (bingoDrawn.length === 0) return;
       const cur = bingoDrawn[0];
       const color = FAMILY_COLORS[cur.family];
-      box.innerHTML = bingoMode === 'classic'
-        ? `<div class="text-xs font-bold" style="color:${color}">${cur.familyAr} — العدد الذري ${cur.z}</div><div class="my-1 text-5xl font-bold text-white">${cur.sym}</div><div class="text-base font-semibold text-cyan-300">${cur.name}</div>`
-        : `<div class="mb-1 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">تلميح العنصر</div><p class="mt-2 text-sm font-medium leading-relaxed text-white">${cur.clue}</p>`;
+      if (bingoMode === 'classic') {
+        box.innerHTML = `<div class="text-xs font-bold" style="color:${color}">${cur.familyAr} — العدد الذري ${cur.z}</div><div class="my-1 text-5xl font-bold text-white">${cur.sym}</div><div class="text-base font-semibold text-cyan-300">${cur.name}</div>`;
+      } else if (bingoMode === 'clue') {
+        box.innerHTML = `<div class="mb-1 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-0.5 text-[11px] font-bold text-cyan-300">تلميح العنصر</div><p class="mt-2 text-sm font-medium leading-relaxed text-white">${cur.clue}</p>`;
+      } else {
+        box.innerHTML = `<div class="mb-1 rounded-full border border-rose-400/40 bg-rose-500/10 px-3 py-0.5 text-[11px] font-bold text-rose-300">أولمبياد — بدون اسم</div><div class="my-1 text-3xl font-bold text-white">الفئة ${cur.block} · دورة ${cur.period}</div><p class="text-xs text-slate-300">${cur.clue}</p>`;
+      }
     }
 
     function toggleBingoCell(idx) {
@@ -845,7 +880,7 @@
           initGuessGame();
         }
       } else {
-        initGuessGame();
+        setDifficulty('medium');
       }
       initBingoGame();
     });
